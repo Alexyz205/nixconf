@@ -1,6 +1,6 @@
 """Seed FreeCAD 1.x preferences once (home-manager activation).
 
-The Catppuccin preference pack is copied to user.cfg first; this script adds
+The recolored preference pack is copied to user.cfg first; this script adds
 the nixconf defaults (metric mm, autosave, CAD navigation, theme, workbench).
 It only runs when user.cfg does not exist, so GUI changes are preserved.
 """

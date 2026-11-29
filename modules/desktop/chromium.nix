@@ -3,13 +3,14 @@
   ...
 }:
 let
+  palette = import ../../config/theme;
+
   # Extensions every machine installs. Kept as `{ id }` attrsets so the
   # home-manager module can consume them directly; the NixOS module flattens
   # the IDs into the ExtensionInstallForcelist policy instead.
   baseExtensions = [
     { id = "mnjggcdmjocbbbhaepohbliplgamfdfc"; } # SponsorBlock
     { id = "dbepggeogbaibhgnhhndojpepiihcmeb"; } # Vimium
-    { id = "bkkmolkhemgaeaeggcmfbghljjjoofoh"; } # Catppuccin Mocha theme
   ];
   # Okta Browser Plugin
   oktaExtension = {
@@ -221,7 +222,7 @@ in
     }:
     {
       options.modules.chromium = {
-        enable = lib.mkEnableOption "Chromium browser with Catppuccin Mocha theme";
+        enable = lib.mkEnableOption "Chromium browser";
         okta = lib.mkEnableOption "Okta Browser Plugin extension";
         startupUrls = lib.mkOption {
           type = lib.types.listOf lib.types.str;
@@ -256,7 +257,16 @@ in
             map extensionId baseExtensions
             ++ lib.optional config.modules.chromium.okta (extensionId oktaExtension)
             ++ config.modules.chromium.extraExtensions;
-          extraOpts = lib.optionalAttrs (config.modules.chromium.startupUrls != [ ]) {
+          # Chromium cannot take the GTA artwork through policy, but
+          # BrowserThemeColor makes it generate a native theme from one seed
+          # color, and NTPCustomBackgroundEnabled keeps the New Tab page
+          # background user-selectable (modules.wallpaper installs the catalog
+          # under ~/Pictures/Wallpapers for that picker).
+          extraOpts = {
+            BrowserThemeColor = palette.base;
+            NTPCustomBackgroundEnabled = true;
+          }
+          // lib.optionalAttrs (config.modules.chromium.startupUrls != [ ]) {
             RestoreOnStartup = 4; # Open a list of URLs
             RestoreOnStartupURLs = config.modules.chromium.startupUrls;
           };
@@ -288,7 +298,7 @@ in
     }:
     {
       options.modules.chromium = {
-        enable = lib.mkEnableOption "Chromium browser with Catppuccin Mocha theme";
+        enable = lib.mkEnableOption "Chromium browser";
         okta = lib.mkEnableOption "Okta Browser Plugin extension";
       };
       config = lib.mkIf config.modules.chromium.enable (

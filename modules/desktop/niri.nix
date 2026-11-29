@@ -3,12 +3,12 @@
   ...
 }:
 let
-  palette = import ../../config/theme/catppuccin-mocha.nix;
+  palette = import ../../config/theme;
 
   # Build the wrapped niri. The base settings below are host-agnostic; hosts
-  # layer hardware-specific bits (outputs, GPU debug, wallpaper) through the
-  # `modules.niri.settings` / `modules.niri.wallpaper` options instead of
-  # baking them into this shared feature module.
+  # layer hardware-specific bits (outputs, GPU debug) through the
+  # `modules.niri.settings` option instead of baking them into this shared
+  # feature module.
   mkNiri =
     {
       pkgs,
@@ -17,10 +17,7 @@ let
     }:
     let
       wallpaperPath =
-        if wallpaper != null then
-          wallpaper
-        else
-          "${pkgs.nixos-artwork.wallpapers.catppuccin-mocha}/share/backgrounds/nixos/nixos-wallpaper-catppuccin-mocha.png";
+        if wallpaper != null then wallpaper else toString palette.wallpapers.${palette.defaultWallpaper};
 
       # workspace "name" {} in declaration order (extraSettings preserves order,
       # unlike the `workspaces` option which sorts alphabetically).
@@ -463,9 +460,9 @@ in
           type = lib.types.nullOr lib.types.str;
           default = null;
           description = ''
-            Absolute path to the desktop wallpaper. Defaults to the Catppuccin
-            Mocha artwork; set it to e.g. config.stylix.image to match the
-            greeter and lock screen.
+            Absolute path to the desktop wallpaper. Defaults to
+            theme.defaultWallpaper; set it to config.stylix.image to match
+            modules.wallpaper.desktop.
           '';
         };
       };

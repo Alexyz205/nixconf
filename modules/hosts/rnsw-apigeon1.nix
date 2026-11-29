@@ -9,7 +9,7 @@ let
   system = "x86_64-linux";
   features = config.nixconf.nixosFeatures.desktop;
   mkHostCommon = config.nixconf.mkHostCommon;
-  palette = import ../../config/theme/catppuccin-mocha.nix;
+  palette = import ../../config/theme;
   corpUser = "alexis.pigeon";
   localUser = "alexis";
   # Addressed by serial, never by /dev/nvmeXnY: the kernel swaps those names
@@ -75,7 +75,7 @@ in
             name: initials: color:
             pkgs.runCommand "avatar-${name}" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
               mkdir -p "$out"
-              magick -size 256x256 xc:'#1e1e2e' \
+              magick -size 256x256 xc:'${palette.base}' \
                 -fill '${color}' \
                 -font ${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans-Bold.ttf \
                 -pointsize ${if builtins.stringLength initials > 1 then "100" else "120"} \
@@ -201,8 +201,8 @@ in
                 };
               };
               cursorTheme = {
-                package = pkgs.catppuccin-cursors.mochaMauve;
-                name = "catppuccin-mocha-mauve-cursors";
+                package = pkgs.phinger-cursors;
+                name = "phinger-cursors-dark";
               };
             };
             upower.enable = true;
@@ -221,15 +221,14 @@ in
             enable = true;
             autoEnable = true;
             base16Scheme = palette.base16 // {
-              scheme = "catppuccin-mocha";
+              scheme = palette.slug;
             };
             polarity = "dark";
-            image = "${pkgs.nixos-artwork.wallpapers.catppuccin-mocha}/share/backgrounds/nixos/nixos-wallpaper-catppuccin-mocha.png";
             overlays.enable = false;
             icons.enable = false;
             cursor = {
-              package = pkgs.catppuccin-cursors.mochaMauve;
-              name = "catppuccin-mocha-mauve-cursors";
+              package = pkgs.phinger-cursors;
+              name = "phinger-cursors-dark";
               size = 24;
             };
             fonts = rec {

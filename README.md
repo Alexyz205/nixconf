@@ -42,7 +42,7 @@ modules/
 ├── system/             # boot, disko, network, nextcloud, nix, podman, sops, security, ssh, users, yubikey
 ├── shell/              # shell, starship, tmux, zoxide, eza, diskusage, bat, btop, yazi, ghostty
 ├── desktop/            # niri, chromium, claude, discord, rdp, youtube-music, ...
-│   └── games/          # steam, heroic, prism, controller, dofus, ganymede
+│   └── games/          # steam, heroic, prism, controller, dofus, ganymede, moonlight, moonshine
 └── dev/                # devenv, git, gitlab, lazygit, lazyvim, opencode, containers, ...
 config/                 # Dotfiles & static assets referenced from feature modules
 scripts/                # install.sh, test-all.sh, build-iso.sh
@@ -97,7 +97,7 @@ also sets zsh as the login shell.
 | Host              | Platform       | Type    | Key Features                                                                                                                                   |
 | ----------------- | -------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `macbook`         | aarch64-darwin | Laptop  | nix-darwin, Homebrew, Ghostty                                                                                                                  |
-| `workstation`     | x86_64-linux   | Desktop | Niri WM, Catppuccin (stylix), greetd, pipewire, YubiKey LUKS + sudo, Nextcloud (davfs2)                                                        |
+| `workstation`     | x86_64-linux   | Desktop | Niri WM, Vice City theme (stylix), greetd, pipewire, YubiKey LUKS + sudo, Nextcloud (davfs2)                                                   |
 | `rnsw-apigeon1`   | x86_64-linux   | Desktop | Dell Precision 3680, both NVMe encrypted (LUKS+impermanence, `/data`), RTX 4090 on driver 620, Take-Two LDAP/SSSD, SentinelOne, Nessus, Ollama |
 | `headless-worker` | x86_64-linux   | Server  | systemd-networkd, btrfs disko, SSH via YubiKey key, weekly GC                                                                                  |
 | `proxmox-vm`      | x86_64-linux   | VM      | cloud-init, Proxmox image, qemu-guest, minimal                                                                                                 |

@@ -1,6 +1,6 @@
 _:
 let
-  palette = import ../../config/theme/catppuccin-mocha.nix;
+  palette = import ../../config/theme;
   starshipCfg = {
     enable = true;
     enableZshIntegration = true;
@@ -10,8 +10,8 @@ let
       command_timeout = 1000;
       format = "[](surface0)$os$username$sudo[](bg:color_peach fg:surface0)$directory[](fg:color_peach bg:color_green)$git_branch$git_status[](fg:color_green bg:color_sapphire)$c$cpp$rust$golang$nodejs$lua$python$package$nix_shell[](fg:color_sapphire bg:color_blue)$docker_context$kubernetes$container$terraform$helm[](fg:color_blue bg:color_pink)$shell[ ](fg:color_pink)$line_break$character";
       right_format = "[](surface0)$status[](bg:color_peach fg:surface0)$cmd_duration[](fg:color_peach bg:color_green)$shlvl$jobs[](fg:color_green bg:color_sapphire)$localip[](fg:color_sapphire bg:color_blue)$memory_usage[](fg:color_blue bg:color_pink)$time[ ](fg:color_pink)";
-      palette = "catppuccin_mocha";
-      palettes.catppuccin_mocha = {
+      palette = palette.slug;
+      palettes."${palette.slug}" = {
         color_fg0 = "${palette.text}";
         color_fg1 = "${palette.base}";
         color_pink = "${palette.pink}";

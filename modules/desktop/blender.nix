@@ -1,5 +1,6 @@
 { lib, ... }:
 let
+  theme = import ../../config/theme;
 
   mkExtension =
     {
@@ -86,12 +87,18 @@ let
     })
   ];
 
-  catppuccinTheme =
+  # Upstream Catppuccin theme XML recolored to the active palette, so the
+  # Blender UI follows the rest of the system without forking the file.
+  themeXml =
     pkgs:
-    pkgs.fetchurl {
-      url = "https://raw.githubusercontent.com/Zentropivity/catppuccin-blender/main/Catppuccin_Mocha.xml";
-      hash = "sha256-s5Pct7PbacyWgUVJp0hXWr9xb7ENuPkuLfKc1SlA9wE=";
-    };
+    (theme.mkRecolor pkgs).writeText "${theme.name}.xml" (
+      builtins.readFile (
+        pkgs.fetchurl {
+          url = "https://raw.githubusercontent.com/Zentropivity/catppuccin-blender/main/Catppuccin_Mocha.xml";
+          hash = "sha256-s5Pct7PbacyWgUVJp0hXWr9xb7ENuPkuLfKc1SlA9wE=";
+        }
+      )
+    );
 
   blenderMcpAddon =
     pkgs:
@@ -172,8 +179,8 @@ let
     {
       home.packages = [ blender ];
       home.file = {
-        ".config/blender/${versionDir}/scripts/presets/interface_theme/Catppuccin_Mocha.xml".source =
-          catppuccinTheme pkgs;
+        ".config/blender/${versionDir}/scripts/presets/interface_theme/${theme.name}.xml".source =
+          themeXml pkgs;
         ".local/share/applications/blender.desktop".source =
           "${desktopEntry}/share/applications/blender.desktop";
       };

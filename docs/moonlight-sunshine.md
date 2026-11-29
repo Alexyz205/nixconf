@@ -12,7 +12,7 @@ rnsw-studio1 (Windows, NVIDIA + monitor)   Sunshine host
         └── RNSL-APIGEON5  (Ubuntu/GNOME work laptop)    Moonlight client
 ```
 
-Both clients get `pkgs.moonlight-qt` from `modules/desktop/moonlight.nix`;
+Both clients get `pkgs.moonlight-qt` from `modules/desktop/games/moonlight.nix`;
 RDP is not removed. The clients need no inbound ports.
 
 ## Windows host: install

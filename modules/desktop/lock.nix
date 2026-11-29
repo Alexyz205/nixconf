@@ -1,6 +1,6 @@
 _:
 let
-  palette = import ../../config/theme/catppuccin-mocha.nix;
+  palette = import ../../config/theme;
 in
 {
   nixconf.modules.nixos.lock =
@@ -161,8 +161,9 @@ in
                   ignore_empty_input = true;
                 };
                 background = {
-                  # stylix sets path (the stylix.image wallpaper) and color; add a
-                  # blur so the lock backdrop is dimmed behind the greeting.
+                  # Explicit path wins over stylix's image: use the wallpaper
+                  # selected in modules.wallpaper.lock.
+                  path = lib.mkForce (toString config.modules.wallpaper.lockPath);
                   blur_passes = 3;
                   blur_size = 8;
                 };
@@ -178,7 +179,7 @@ in
                   shadow_passes = 2;
                 };
                 label = [
-                  # Greeting (catppuccin mocha base text, JetBrains Mono like the rest).
+                  # Greeting (theme base text, JetBrains Mono like the rest).
                   {
                     monitor = "";
                     text = "hello alexyz";

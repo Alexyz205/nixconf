@@ -1,5 +1,7 @@
 { lib, ... }:
 let
+  theme = import ../../config/theme;
+
   gitAliases = {
     g = "git";
     ga = "git add";
@@ -110,11 +112,11 @@ let
             diff = "delta";
           };
           delta = {
-            features = "catppuccin-mocha";
+            features = theme.slug;
             navigate = true;
             "side-by-side" = false;
           };
-          include.path = "~/.config/delta/catppuccin.gitconfig";
+          include.path = "~/.config/delta/${theme.slug}.gitconfig";
           push = {
             autoSetupRemote = true;
             default = "current";

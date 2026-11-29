@@ -1,13 +1,13 @@
 _:
 let
-  palette = import ../../config/theme/catppuccin-mocha.nix;
+  palette = import ../../config/theme;
   # macOS runs no local tmux (TMUX_AUTO_START=0): Ghostty's own tabs and
   # splits are the local multiplexer and tmux lives on the remote host, so
   # panes are never nested one inside the other.
   ghosttyCfg = _: {
     enable = true;
     settings = {
-      theme = "catppuccin-mocha";
+      theme = palette.slug;
       "font-family" = "JetBrains Mono";
       "mouse-hide-while-typing" = true;
       "font-size" = 14;
@@ -21,7 +21,7 @@ let
       # https://github.com/ghostty-org/ghostty/discussions/11724
       "gtk-single-instance" = false;
     };
-    themes."catppuccin-mocha" = {
+    themes."${palette.slug}" = {
       palette = [
         "0=${palette.surface1}"
         "1=${palette.red}"
@@ -44,7 +44,7 @@ let
       foreground = palette.raw.text;
       cursor-color = palette.raw.rosewater;
       cursor-text = palette.raw.base;
-      selection-background = "353749";
+      selection-background = palette.raw.surface1;
       selection-foreground = palette.raw.text;
     };
   };
@@ -110,7 +110,7 @@ in
             foreground = ${palette.raw.text}
             cursor-color = ${palette.raw.rosewater}
             cursor-text = ${palette.raw.base}
-            selection-background = 353749
+            selection-background = ${palette.raw.surface1}
             selection-foreground = ${palette.raw.text}
             palette = 0=${palette.surface1}
             palette = 1=${palette.red}

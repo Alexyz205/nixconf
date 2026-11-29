@@ -10,7 +10,8 @@ _: {
       config = lib.mkIf config.modules.darwin.defaults.enable {
         system.defaults = {
           NSGlobalDomain = {
-            AppleInterfaceStyleSwitchesAutomatically = true;
+            AppleInterfaceStyle = "Dark";
+            AppleInterfaceStyleSwitchesAutomatically = false;
             AppleShowAllExtensions = true;
             ApplePressAndHoldEnabled = false;
             AppleKeyboardUIMode = 3;
@@ -114,6 +115,9 @@ _: {
             # Prevent Photos from opening automatically when devices are plugged in.
             "com.apple.ImageCapture".disableHotPlug = true;
             "com.apple.AdLib".allowApplePersonalizedAdvertising = false;
+            # Vice City accent: purple highlight, pink selection.
+            NSGlobalDomain.AppleAccentColor = 1;
+            NSGlobalDomain.AppleHighlightColor = "1.000000 0.749020 0.823529";
             # Disable inline text completion (no nix-darwin option for this key).
             NSGlobalDomain.NSAutomaticTextCompletionEnabled = false;
           };

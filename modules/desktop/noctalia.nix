@@ -1,5 +1,64 @@
 _:
 let
+  palette = import ../../config/theme;
+
+  # Noctalia v5 custom palette (format 2). Kept in sync with the rest of the
+  # system through config/theme/default.nix.
+  noctaliaPalette = {
+    version = 2;
+    base = palette.name;
+    dark = {
+      primary = palette.mauve;
+      on_primary = palette.base;
+      secondary = palette.subtext0;
+      on_secondary = palette.base;
+      tertiary = palette.lavender;
+      on_tertiary = palette.base;
+      error = palette.red;
+      on_error = palette.base;
+      surface = palette.base;
+      on_surface = palette.text;
+      surface_container = palette.surface0;
+      on_surface_variant = palette.subtext0;
+      outline_variant = palette.overlay1;
+      shadow = "#000000";
+      hover = palette.mauve;
+      on_hover = palette.base;
+      terminal = {
+        background = palette.base;
+        foreground = palette.text;
+        cursor = palette.rosewater;
+        cursor_text = palette.base;
+        selection_bg = palette.surface1;
+        selection_fg = palette.text;
+        normal = {
+          inherit (palette)
+            red
+            green
+            yellow
+            blue
+            ;
+          black = palette.surface1;
+          magenta = palette.pink;
+          cyan = palette.teal;
+          white = palette.subtext0;
+        };
+        bright = {
+          inherit (palette)
+            red
+            green
+            yellow
+            blue
+            ;
+          black = palette.surface2;
+          magenta = palette.pink;
+          cyan = palette.teal;
+          white = palette.subtext1;
+        };
+      };
+    };
+  };
+
   # Noctalia v5 reads TOML from ~/.config/noctalia. v4 JSON settings do not
   # migrate, so this is a fresh config on the v5 schema. Niri renders the
   # wallpaper via swaybg, so Noctalia's wallpaper/backdrop stay off.
@@ -7,8 +66,8 @@ let
     [theme]
     mode = "dark"
     shell_mode = "dark"
-    source = "builtin"
-    builtin = "Catppuccin"
+    source = "custom"
+    custom_palette = "${palette.slug}"
 
     # Stylix already themes GTK/Qt/terminals declaratively, so Noctalia must not
     # rewrite those same app configs behind its back.
@@ -66,7 +125,7 @@ let
 
     # Floating desktop widgets. Coordinates are logical pixels on the primary
     # monitor; omit `output` so the first available monitor is used on both
-    # hosts. Cards share Catppuccin surface roles with the bar/panels.
+    # hosts. Cards share theme surface roles with the bar/panels.
     [desktop_widgets]
     enabled = true
     schema_version = 2
@@ -224,7 +283,10 @@ in
       config = lib.mkIf config.modules.noctalia.enable {
         environment.systemPackages = [ pkgs.noctalia ];
         home-manager.users = lib.genAttrs config.modules.noctalia.users (_: {
-          xdg.configFile."noctalia/config.toml".text = noctaliaConfig;
+          xdg.configFile = {
+            "noctalia/config.toml".text = noctaliaConfig;
+            "noctalia/palettes/${palette.slug}.json".text = builtins.toJSON noctaliaPalette;
+          };
         });
       };
     };

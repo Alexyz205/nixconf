@@ -26,11 +26,11 @@ for module in (
     except Exception:
         pass
 
-# Catppuccin Mocha interface theme (installed as a user preset).
+# Active nixconf interface theme (installed as a user preset).
 try:
     theme = os.path.join(
         bpy.utils.user_resource("SCRIPTS", path="presets/interface_theme", create=True),
-        "Catppuccin_Mocha.xml",
+        "Vice City.xml",
     )
     if os.path.exists(theme):
         bpy.ops.script.execute_preset(

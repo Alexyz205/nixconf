@@ -19,6 +19,7 @@ let
     tmux
     yazi
     lazygit
+    lazydocker
     ghostty
     lazyvim
     yubikey
@@ -64,6 +65,7 @@ in
             tmux.enable = true;
             yazi.enable = true;
             lazygit.enable = true;
+            lazydocker.enable = true;
             ghostty.enable = true;
             lazyvim.enable = true;
             yubikey.enable = true;
@@ -78,6 +80,7 @@ in
     ++ (with config.nixconf.modules.darwin; [
       system
       defaults
+      wallpaper
       security
       homebrew
       fonts
@@ -88,6 +91,7 @@ in
         modules = {
           darwin.system.enable = true;
           darwin.defaults.enable = true;
+          darwin.wallpaper.enable = true;
           darwin.security.enable = true;
           darwin.homebrew.enable = true;
           darwin.fonts.enable = true;

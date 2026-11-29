@@ -1,6 +1,6 @@
 _:
 let
-  palette = import ../../config/theme/catppuccin-mocha.nix;
+  palette = import ../../config/theme;
   tmuxAliases = {
     t = "tmux new-session -A -s dev";
   };
@@ -63,6 +63,35 @@ let
         {
           plugin = catppuccin;
           extraConfig = ''
+            # The plugin's flavor file uses `set -ogq` (only-if-unset), so
+            # defining the theme variables here, before its run-shell, makes
+            # Vice City the active palette.
+            set -g @thm_bg "${palette.base}"
+            set -g @thm_fg "${palette.text}"
+            set -g @thm_rosewater "${palette.rosewater}"
+            set -g @thm_flamingo "${palette.flamingo}"
+            set -g @thm_pink "${palette.pink}"
+            set -g @thm_mauve "${palette.mauve}"
+            set -g @thm_red "${palette.red}"
+            set -g @thm_maroon "${palette.maroon}"
+            set -g @thm_peach "${palette.peach}"
+            set -g @thm_yellow "${palette.yellow}"
+            set -g @thm_green "${palette.green}"
+            set -g @thm_teal "${palette.teal}"
+            set -g @thm_sky "${palette.sky}"
+            set -g @thm_sapphire "${palette.sapphire}"
+            set -g @thm_blue "${palette.blue}"
+            set -g @thm_lavender "${palette.lavender}"
+            set -g @thm_subtext_1 "${palette.subtext1}"
+            set -g @thm_subtext_0 "${palette.subtext0}"
+            set -g @thm_overlay_2 "${palette.overlay2}"
+            set -g @thm_overlay_1 "${palette.overlay1}"
+            set -g @thm_overlay_0 "${palette.overlay0}"
+            set -g @thm_surface_2 "${palette.surface2}"
+            set -g @thm_surface_1 "${palette.surface1}"
+            set -g @thm_surface_0 "${palette.surface0}"
+            set -g @thm_mantle "${palette.mantle}"
+            set -g @thm_crust "${palette.crust}"
             set -g @catppuccin_flavor "mocha"
             set -g @catppuccin_window_status_style "rounded"
             set -g @catppuccin_window_text " #W"
@@ -132,7 +161,7 @@ let
         bind c new-window -c "#{pane_current_path}"
         bind -n C-Tab next-window
         bind -n C-S-Tab previous-window
-        # Catppuccin styles only menu-selected-style; tmux >= 3.6 defaults the
+        # The plugin only styles menu-selected-style; tmux >= 3.6 defaults the
         # rest to theme-aware greys (themedarkgrey), which look off-theme.
         set -g menu-style "fg=${palette.text},bg=${palette.surface0}"
         set -g menu-border-style "fg=${palette.overlay0},bg=${palette.surface0}"

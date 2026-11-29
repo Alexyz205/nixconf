@@ -7,7 +7,7 @@ let
   system = "x86_64-linux";
   features = config.nixconf.nixosFeatures.desktop;
   mkHostCommon = config.nixconf.mkHostCommon;
-  palette = import ../../config/theme/catppuccin-mocha.nix;
+  palette = import ../../config/theme;
   lan = import ../../config/network/lan.nix;
 
   mkWorkstation =
@@ -104,8 +104,8 @@ let
                   };
                 };
                 cursorTheme = {
-                  package = pkgs.catppuccin-cursors.mochaMauve;
-                  name = "catppuccin-mocha-mauve-cursors";
+                  package = pkgs.phinger-cursors;
+                  name = "phinger-cursors-dark";
                 };
               };
               upower.enable = true;
@@ -123,22 +123,19 @@ let
             stylix = {
               enable = true;
               autoEnable = true;
-              # Same palette as everything else (config/theme/catppuccin-mocha.nix),
+              # Same palette as everything else (config/theme/default.nix),
               # inlined as a base16 scheme so stylix consumes the single source
               # instead of the base16-schemes package.
               base16Scheme = palette.base16 // {
-                scheme = "catppuccin-mocha";
+                scheme = palette.slug;
               };
               polarity = "dark";
-              # Same catppuccin-mocha wallpaper niri shows; used by wallpaper-aware
-              # stylix targets (e.g. hyprlock's lock-screen background).
-              image = "${pkgs.nixos-artwork.wallpapers.catppuccin-mocha}/share/backgrounds/nixos/nixos-wallpaper-catppuccin-mocha.png";
               # Disabled to avoid pulling inkscape as a build dependency (stylix uses it for icon recoloring)
               overlays.enable = false;
               icons.enable = false;
               cursor = {
-                package = pkgs.catppuccin-cursors.mochaMauve;
-                name = "catppuccin-mocha-mauve-cursors";
+                package = pkgs.phinger-cursors;
+                name = "phinger-cursors-dark";
                 size = 24;
               };
               fonts = rec {
@@ -189,9 +186,8 @@ let
                 enable = true;
                 interface = lan.workstation.interface;
               };
-              # Browser extensions: the shared set (SponsorBlock, Vimium,
-              # Catppuccin theme) force-installs everywhere, these are
-              # personal-machine only. uBlock Origin proper is Manifest V2 and
+              # Browser extensions: the shared set (SponsorBlock, Vimium)
+              # force-installs everywhere, these are personal-machine only. uBlock Origin proper is Manifest V2 and
               # no longer loads in current Chromium, so use uBO Lite (MV3).
               chromium.extraExtensions = [
                 "nngceckbapebfimnlniiiahkandclblb" # Bitwarden (Vaultwarden)
@@ -299,7 +295,6 @@ let
               # rules in modules/desktop/niri.nix.
               ganymede.enable = true;
               niri = {
-                # Match the greeter (below) and lock screen (stylix -> hyprlock).
                 wallpaper = config.stylix.image;
                 settings = {
                   # The MSI MAG401QR reports 60 Hz as its preferred mode, so force
@@ -412,7 +407,7 @@ let
               # AutoEnable would otherwise generate theme config for them.
               # btop is themed explicitly by modules/shell/btop.nix, so Stylix's
               # auto-enabled btop target must be disabled: its generated "stylix"
-              # theme conflicts with the repo's color_theme = "catppuccin_mocha".
+              # theme conflicts with the repo's color_theme = palette.slug.
               stylix.targets = {
                 ghostty.enable = false;
                 btop.enable = false;

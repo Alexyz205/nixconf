@@ -1,6 +1,6 @@
 { lib, ... }:
 let
-  palette = import ../../config/theme/catppuccin-mocha.nix;
+  palette = import ../../config/theme;
   yaziCfg = {
     enable = true;
     shellWrapperName = "y";

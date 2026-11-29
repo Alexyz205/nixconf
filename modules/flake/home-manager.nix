@@ -22,6 +22,7 @@ let
     yazi
     imv
     lazygit
+    lazydocker
     lazyvim
     btop
     tv
@@ -273,6 +274,7 @@ let
             yazi.enable = true;
             imv.enable = pkgs.stdenv.hostPlatform.isLinux;
             lazygit.enable = true;
+            lazydocker.enable = true;
             lazyvim.enable = true;
             btop.enable = true;
             tv.enable = true;

@@ -1,6 +1,6 @@
 _:
 let
-  palette = import ../../config/theme/catppuccin-mocha.nix;
+  palette = import ../../config/theme;
   lazygitAliases = {
     lg = "lazygit";
   };
@@ -13,18 +13,18 @@ let
     settings = {
       gui.theme = {
         activeBorderColor = [
-          "${palette.blue}"
+          "${palette.peach}"
           "bold"
         ];
-        inactiveBorderColor = [ "${palette.subtext0}" ];
-        searchingActiveBorderColor = [ "${palette.yellow}" ];
-        optionsTextColor = [ "${palette.blue}" ];
+        inactiveBorderColor = [ "${palette.overlay1}" ];
+        searchingActiveBorderColor = [ "${palette.pink}" ];
+        optionsTextColor = [ "${palette.sapphire}" ];
         selectedLineBgColor = [ "${palette.surface0}" ];
-        inactiveViewSelectedLineBgColor = [ "${palette.overlay0}" ];
-        cherryPickedCommitFgColor = [ "${palette.blue}" ];
+        inactiveViewSelectedLineBgColor = [ "${palette.surface1}" ];
+        cherryPickedCommitFgColor = [ "${palette.green}" ];
         cherryPickedCommitBgColor = [ "${palette.surface1}" ];
-        markedBaseCommitFgColor = [ "${palette.blue}" ];
-        markedBaseCommitBgColor = [ "${palette.yellow}" ];
+        markedBaseCommitFgColor = [ "${palette.sapphire}" ];
+        markedBaseCommitBgColor = [ "${palette.surface1}" ];
         unstagedChangesColor = [ "${palette.red}" ];
         defaultFgColor = [ "${palette.text}" ];
         # Moved under gui.theme in lazygit 0.66 (was gui.authorColors).
@@ -59,7 +59,7 @@ in
           _:
           homeCfg
           // lib.optionalAttrs (config ? stylix) {
-            # We ship our own catppuccin theme; stylix's lazygit target would
+            # We ship our own theme; stylix's lazygit target would
             # concat its gui.theme color lists onto ours (home-manager list
             # merge), producing doubled/duplicated colors. Same guard as
             # yazi/starship/bat.

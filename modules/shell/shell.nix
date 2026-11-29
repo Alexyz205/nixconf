@@ -1,6 +1,6 @@
 _:
 let
-  palette = import ../../config/theme/catppuccin-mocha.nix;
+  palette = import ../../config/theme;
   lan = import ../../config/network/lan.nix;
   # nh resolves nixosConfigurations.<hostname> from the system hostname
   # verbatim; hosts like RNSW-APIGEON1 use an uppercase hostname while flake
@@ -108,7 +108,7 @@ let
         # (Ghostty tabs/splits) and tmux only runs on the remote host, so the
         # MacBook never nests a local session under the workstation one.
         TMUX_AUTO_START = if pkgs.stdenv.hostPlatform.isDarwin then "0" else "1";
-        BAT_THEME = "Catppuccin Mocha";
+        BAT_THEME = "${palette.name}";
         # bat's default style is `full` (header + grid + numbers), which adds a
         # "STDIN" box every time bat pages another tool's output. Only style
         # plain when bat is acting as a pager; `bat file` keeps decorations.
@@ -159,9 +159,11 @@ let
           config.lib.file.mkOutOfStoreSymlink "${nixconf}/config/opencode/agents";
         ".config/opencode/skills".source =
           config.lib.file.mkOutOfStoreSymlink "${nixconf}/config/opencode/skills";
-        ".config/delta/catppuccin.gitconfig".text = ''
-          # Generated from config/theme/catppuccin-mocha.nix — do not edit by hand.
-          [delta "catppuccin-mocha"]
+        ".config/opencode/themes".source =
+          config.lib.file.mkOutOfStoreSymlink "${nixconf}/config/opencode/themes";
+        ".config/delta/${palette.slug}.gitconfig".text = ''
+          # Generated from config/theme/default.nix — do not edit by hand.
+          [delta "${palette.slug}"]
             blame-palette = "${palette.base} ${palette.mantle} ${palette.crust} ${palette.surface0} ${palette.surface1}"
             commit-decoration-style = "${palette.overlay0} bold box ul"
             dark = true
@@ -176,19 +178,19 @@ let
             line-numbers-plus-style = bold "${palette.green}"
             line-numbers-right-style = "${palette.overlay0}"
             line-numbers-zero-style = "${palette.overlay0}"
-            minus-emph-style = bold syntax "#694559"
-            minus-style = syntax "#493447"
-            plus-emph-style = bold syntax "#4e6356"
-            plus-style = syntax "#394545"
+            minus-emph-style = bold syntax "#54263c"
+            minus-style = syntax "#3a1c2c"
+            plus-emph-style = bold syntax "#215242"
+            plus-style = syntax "#173a30"
             map-styles = \
-              bold purple => syntax "#5b4e74", \
-              bold blue => syntax "#445375", \
-              bold cyan => syntax "#446170", \
-              bold yellow => syntax "#6b635b"
-            syntax-theme = Catppuccin Mocha
+              bold purple => syntax "#3f2a5c", \
+              bold blue => syntax "#263a66", \
+              bold cyan => syntax "#1d4854", \
+              bold yellow => syntax "#4f4224"
+            syntax-theme = ${palette.name}
         '';
         ".config/eza/theme.yml".text = ''
-          # Generated from config/theme/catppuccin-mocha.nix — do not edit by hand.
+          # Generated from config/theme/default.nix — do not edit by hand.
           colourful: true
 
           filekinds:

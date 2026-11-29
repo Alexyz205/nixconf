@@ -1,10 +1,12 @@
 _:
 let
-  themeSrc = toString ../../config/bat/themes;
-  batCfg = {
+  theme = import ../../config/theme;
+  mkBatCfg = pkgs: {
     enable = true;
-    config.theme = "Catppuccin Mocha";
-    themes."Catppuccin Mocha".src = "${themeSrc}/Catppuccin Mocha.tmTheme";
+    config.theme = theme.name;
+    themes."${theme.name}".src = (theme.mkRecolor pkgs).writeText "${theme.slug}.tmTheme" (
+      builtins.readFile (../../config/bat/themes + "/Catppuccin Mocha.tmTheme")
+    );
   };
 in
 {
@@ -22,7 +24,7 @@ in
         home-manager.users = lib.genAttrs config.modules.users.homeUsers (
           _:
           {
-            programs.bat = batCfg;
+            programs.bat = mkBatCfg pkgs;
           }
           // lib.optionalAttrs (config ? stylix) {
             stylix.targets.bat.enable = false;
@@ -35,12 +37,13 @@ in
     {
       config,
       lib,
+      pkgs,
       ...
     }:
     {
       options.modules.bat.enable = lib.mkEnableOption "Bat";
       config = lib.mkIf config.modules.bat.enable {
-        programs.bat = batCfg;
+        programs.bat = mkBatCfg pkgs;
       };
     };
 }

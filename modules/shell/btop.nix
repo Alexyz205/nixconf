@@ -1,5 +1,5 @@
 let
-  palette = import ../../config/theme/catppuccin-mocha.nix;
+  palette = import ../../config/theme;
   # btop dlopens libnvidia-ml at startup to show GPU usage. A nix-built binary
   # has no path to a non-NixOS host's driver, so on Linux we wrap it to preload
   # the first libnvidia-ml we find (NixOS driver dir, then common distro paths).
@@ -35,12 +35,12 @@ let
         settings = {
           theme_background = false;
           vim_keys = true;
-          color_theme = "catppuccin_mocha";
+          color_theme = palette.slug;
           gpu_usage = true;
         };
       };
-      home.file.".config/btop/themes/catppuccin_mocha.theme".text = ''
-        # Generated from config/theme/catppuccin-mocha.nix — do not edit by hand.
+      home.file.".config/btop/themes/${palette.slug}.theme".text = ''
+        # Generated from config/theme/default.nix — do not edit by hand.
         theme[main_bg]="${palette.base}"
         theme[main_fg]="${palette.text}"
         theme[title]="${palette.text}"

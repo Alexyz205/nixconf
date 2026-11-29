@@ -61,4 +61,37 @@ colors
     base0E = raw.mauve;
     base0F = raw.flamingo;
   };
+
+  name = "Catppuccin Mocha";
+  slug = "catppuccin-mocha";
+  polarity = "dark";
+
+  # Accent ramp for the wallpaper generator (bottom -> top).
+  gradient = [
+    "#fab387"
+    "#f5c2e7"
+    "#cba6f7"
+    "#89b4fa"
+  ];
+
+  ansi = {
+    inherit (raw)
+      red
+      green
+      yellow
+      blue
+      ;
+    black = raw.surface1;
+    magenta = raw.pink;
+    cyan = raw.teal;
+    white = raw.subtext0;
+    brightBlack = raw.surface2;
+    brightRed = raw.red;
+    brightGreen = raw.green;
+    brightYellow = raw.yellow;
+    brightBlue = raw.blue;
+    brightMagenta = raw.pink;
+    brightCyan = raw.teal;
+    brightWhite = raw.subtext1;
+  };
 }

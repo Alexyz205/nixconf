@@ -160,7 +160,19 @@ let
     { pkgs, lib }:
     let
       freecad = mkFreecad pkgs;
-      catppuccin = catppuccinSrc pkgs;
+      activeTheme = import ../../config/theme;
+      recolor = activeTheme.mkRecolor pkgs;
+      upstreamTheme = catppuccinSrc pkgs;
+      # Recolor the text assets (QSS, preference packs, SVG icons) in place;
+      # upstream filenames keep theme.py and the preference pack valid.
+      catppuccin = pkgs.runCommand "${activeTheme.slug}-freecad-theme" { } ''
+        mkdir -p $out
+        cp -r ${upstreamTheme}/CatppuccinNights $out/
+        cp -r ${upstreamTheme}/CatppuccinPreferences $out/
+        chmod -R u+w $out
+        find $out -type f \( -name '*.qss' -o -name '*.cfg' -o -name '*.svg' \) \
+          -exec sed -i ${recolor.sedArgs} {} +
+      '';
       dir = versionDir pkgs;
       # XDG launchers only rescan a data dir when it changes, and the package's
       # own entry sits behind ~/.nix-profile — a symlink that is swapped on every
