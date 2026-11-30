@@ -43,7 +43,7 @@ modules/
 ├── services/           # podman, containers, ollama, nextcloud, nas, backup, tailscale
 ├── desktop/            # niri, noctalia, lock, wallpaper, hidden-apps
 ├── apps/               # chromium, thunderbird, imv, youtube-music, claude, discord, bitwarden, rdp
-├── gaming/             # steam, heroic, prism, controller, dofus, ganymede, moonlight, moonshine
+├── gaming/             # steam, heroic, prism, controller, moonlight, moonshine
 ├── creative/           # blender, freecad, artcraft (PhotoCraft/LightCraft/...)
 ├── dev/                # git, lazygit, lazyvim, opencode, devenv, packages
 ├── shell/              # shell, starship, tmux, zoxide, eza, bat, diskusage, btop, yazi, ghostty, tv

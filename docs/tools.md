@@ -17,7 +17,7 @@ end; their configuration lives in their own feature modules.
 | `modules/services/*`       | podman, containers, Ollama, Nextcloud, NAS, restic backup, Tailscale                                         | NixOS                |
 | `modules/apps/*`           | Chromium, Thunderbird, imv, YouTube Music, Claude, Discord, Bitwarden, RDP                                   | NixOS + home-manager |
 | `modules/desktop/*`        | niri, Noctalia, lock screen, wallpaper, hidden-apps                                                          | NixOS + home-manager |
-| `modules/gaming/*`         | Steam, Heroic, Prism, controller, Dofus, Ganymede, Moonlight, Moonshine                                      | NixOS + home-manager |
+| `modules/gaming/*`         | Steam, Heroic, Prism, controller, Moonlight, Moonshine                                                       | NixOS + home-manager |
 | `modules/creative/*`       | Blender, FreeCAD, ArtCraft suite                                                                             | NixOS + home-manager |
 | `devenv.nix`               | only this repo's build/test prerequisites                                                                    | repo dev shell       |
 | per-project `devenv.nix`   | compilers, Terraform, kubectl, Helm, language runtimes                                                       | each project         |

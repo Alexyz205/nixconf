@@ -31,8 +31,6 @@ let
       ++ [
         config.nixconf.modules.nixos.networkTuning
         config.nixconf.modules.nixos.moonshine
-        config.nixconf.modules.nixos.dofus
-        config.nixconf.modules.nixos.ganymede
         (
           {
             config,
@@ -291,12 +289,6 @@ let
                 blender.enable = true;
                 freecad.enable = true;
               };
-              # Dofus 3 via the Ankama Launcher, plus the x11-ewmh-shim user
-              # service this host's niri/xwayland-satellite session needs for it.
-              dofus.enable = true;
-              # Dofus guide overlay; floating top-right, see the niri window
-              # rules in modules/desktop/niri.nix.
-              ganymede.enable = true;
               niri = {
                 wallpaper = config.stylix.image;
                 settings = {
