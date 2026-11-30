@@ -122,6 +122,9 @@ let
 
             stylix = {
               enable = true;
+              # nixpkgs-unstable intentionally runs ahead of the Stylix release
+              # branch; the skew is expected on this flake.
+              enableReleaseChecks = false;
               autoEnable = true;
               # Same palette as everything else (config/theme/default.nix),
               # inlined as a base16 scheme so stylix consumes the single source
