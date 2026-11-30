@@ -143,6 +143,7 @@ let
         # account opt in through modules.users.homeUsers.
         users = lib.genAttrs config.modules.users.homeUsers (_: {
           home.stateVersion = lib.mkDefault stateVersion;
+          home.enableNixpkgsReleaseCheck = false;
           nix.package = lib.mkForce pkgs.nixVersions.latest;
           modules.ssh.enable = lib.mkDefault true;
         });

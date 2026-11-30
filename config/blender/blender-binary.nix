@@ -43,17 +43,17 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
     ncurses
     pipewire
     wayland
-    xorg.libX11
-    xorg.libXcursor
-    xorg.libXext
-    xorg.libXfixes
-    xorg.libXi
-    xorg.libXrandr
-    xorg.libXrender
-    xorg.libXt
-    xorg.libICE
-    xorg.libSM
-    xorg.libXxf86vm
+    libx11
+    libxcursor
+    libxext
+    libxfixes
+    libxi
+    libxrandr
+    libxrender
+    libxt
+    libice
+    libsm
+    libxxf86vm
   ];
 
   # ROCm, Steam and legacy GLES loader names are only needed by optional

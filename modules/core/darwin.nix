@@ -46,6 +46,7 @@ let
               username = userName;
               homeDirectory = lib.mkForce homeDirectory;
               stateVersion = homeStateVersion;
+              enableNixpkgsReleaseCheck = false;
             };
             nix.package = lib.mkForce pkgs.nixVersions.latest;
           }

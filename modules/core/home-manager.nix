@@ -225,6 +225,9 @@ let
           home = {
             inherit username homeDirectory;
             stateVersion = "26.05";
+            # nixpkgs-unstable intentionally runs ahead of the latest
+            # home-manager release; the version skew is expected here.
+            enableNixpkgsReleaseCheck = false;
           };
           # List of all Modules for home-manager profile
           modules = {
