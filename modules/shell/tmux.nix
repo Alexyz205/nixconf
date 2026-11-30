@@ -52,6 +52,24 @@ let
       smartRename = pkgs.writeShellScript "tmux-smart-rename" (
         builtins.readFile ../../config/tmux/smart-rename.sh
       );
+      # The popup runs with the tmux server's environment, where $NIXCONF can
+      # point at another checkout (or nowhere). Bake absolute store paths into
+      # the wrapper so the menu never depends on the caller's variables.
+      repoSwitcher = pkgs.writeShellScript "tmux-repo-switcher" (
+        builtins.readFile ../../config/tmux/repo-switcher.sh
+      );
+      sessionSwitcher = pkgs.writeShellScript "tmux-session-switcher" (
+        builtins.readFile ../../config/tmux/session-switcher.sh
+      );
+      sshSwitcher = pkgs.writeShellScript "tmux-ssh-switcher" (
+        builtins.readFile ../../config/tmux/ssh-switcher.sh
+      );
+      nixconfMenu = pkgs.writeShellScript "nixconf-menu" ''
+        export NIXCONF_MENU_REPO_SWITCHER=${repoSwitcher}
+        export NIXCONF_MENU_SESSION_SWITCHER=${sessionSwitcher}
+        export NIXCONF_MENU_SSH_SWITCHER=${sshSwitcher}
+        ${builtins.readFile ../../config/tmux/nixconf-menu.sh}
+      '';
     in
     {
       enable = true;
@@ -167,33 +185,29 @@ let
         set -g menu-border-style "fg=${palette.overlay0},bg=${palette.surface0}"
         set -g menu-selected-style "fg=${palette.crust},bg=${palette.mauve},bold"
         bind C-g display-popup -d "#{pane_current_path}" -w 80% -h 80% -E "lazygit"
-        bind C-n display-popup -d "#{pane_current_path}" -w 50% -h 25% -T "New session" -E 'exec bash ${../../config/tmux/nixconf-menu.sh} new-session'
+        bind C-n display-popup -d "#{pane_current_path}" -w 50% -h 25% -T "New session" -E 'exec bash ${nixconfMenu} new-session'
         # prefix+s names a new session and jumps to it, leaving the current
         # session running. prefix+f stays the window/session switcher.
-        bind s display-popup -d "#{pane_current_path}" -w 50% -h 25% -T "New session" -E 'exec bash ${../../config/tmux/nixconf-menu.sh} new-session'
+        bind s display-popup -d "#{pane_current_path}" -w 50% -h 25% -T "New session" -E 'exec bash ${nixconfMenu} new-session'
         bind C-y display-popup -d "#{pane_current_path}" -w 90% -h 90% -E "yazi"
         bind C-t display-popup -d "#{pane_current_path}" -w 75% -h 75% -E "zsh"
-        bind r display-popup -w 70% -h 60% -E "${pkgs.writeShellScript "repo-switcher" ''
-          exec ${../../config/tmux/repo-switcher.sh}
-        ''}"
+        bind r display-popup -w 70% -h 60% -E "${repoSwitcher}"
         # SSH host picker: popup -> pick a host from ~/.ssh/config -> attach a
         # tmux session on it (persistent) or a plain shell.
-        bind h display-popup -w 70% -h 60% -E "${pkgs.writeShellScript "ssh-switcher" (builtins.readFile ../../config/tmux/ssh-switcher.sh)}"
-        # Session/window switcher on tv (television), same pattern as r. The
-        # script content is inlined via readFile so the store wrapper is
-        # executable regardless of the git mode of the source file.
-        bind f display-popup -w 70% -h 60% -E "${pkgs.writeShellScript "session-switcher" (builtins.readFile ../../config/tmux/session-switcher.sh)}"
+        bind h display-popup -w 70% -h 60% -E "${sshSwitcher}"
+        # Session/window switcher on tv (television), same pattern as r.
+        bind f display-popup -w 70% -h 60% -E "${sessionSwitcher}"
         # Keybinding reference: prefix+? dumps every binding, paged.
         bind ? display-popup -w 90% -h 90% -E "${pkgs.writeShellScript "list-keys" ''
           tmux list-keys | ${pkgs.less}/bin/less -R
         ''}"
         bind d display-menu -T "#[align=centre]Nixconf" -x C -y C \
-          "New session" n "display-popup -d '#{pane_current_path}' -E 'exec bash ${../../config/tmux/nixconf-menu.sh} new-session'" \
-          "Switch repo"  r "display-popup -w 70% -h 60% -E 'exec bash ${../../config/tmux/nixconf-menu.sh} repo-switch'" \
-          "Sessions"     s "display-popup -d '#{pane_current_path}' -E 'exec bash ${../../config/tmux/nixconf-menu.sh} sessions'" \
-          "Lazygit"      l "display-popup -d '#{pane_current_path}' -w 80% -h 60% -E 'exec bash ${../../config/tmux/nixconf-menu.sh} lazygit'" \
-          "Yazi"         y "display-popup -d '#{pane_current_path}' -w 80% -h 60% -E 'exec bash ${../../config/tmux/nixconf-menu.sh} yazi'" \
-          "SSH host"     h "display-popup -w 70% -h 60% -E 'exec bash ${../../config/tmux/nixconf-menu.sh} ssh'"
+          "New session" n "display-popup -d '#{pane_current_path}' -E 'exec bash ${nixconfMenu} new-session'" \
+          "Switch repo"  r "display-popup -w 70% -h 60% -E 'exec bash ${nixconfMenu} repo-switch'" \
+          "Sessions"     s "display-popup -d '#{pane_current_path}' -E 'exec bash ${nixconfMenu} sessions'" \
+          "Lazygit"      l "display-popup -d '#{pane_current_path}' -w 80% -h 60% -E 'exec bash ${nixconfMenu} lazygit'" \
+          "Yazi"         y "display-popup -d '#{pane_current_path}' -w 80% -h 60% -E 'exec bash ${nixconfMenu} yazi'" \
+          "SSH host"     h "display-popup -w 70% -h 60% -E 'exec bash ${nixconfMenu} ssh'"
         set -g set-titles on
         set -g set-titles-string "#S - #W"
         set -g status-position top

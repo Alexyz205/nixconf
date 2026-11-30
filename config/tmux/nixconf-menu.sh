@@ -8,19 +8,23 @@ log() { printf '[%s] %s\n' "$(date '+%T')" "$*" >>"$LOG"; }
 log "== invoke args='${1:-}' cwd='$(pwd)' =="
 
 NIXCONF="${NIXCONF:-$HOME/repos/personal/nixconf}"
-REPO_SWITCHER="$NIXCONF/config/tmux/repo-switcher.sh"
-SESSION_SWITCHER="$NIXCONF/config/tmux/session-switcher.sh"
-SSH_SWITCHER="$NIXCONF/config/tmux/ssh-switcher.sh"
+# The Nix wrapper exports absolute store paths; the $NIXCONF fallbacks keep the
+# script usable straight from a source checkout.
+REPO_SWITCHER="${NIXCONF_MENU_REPO_SWITCHER:-$NIXCONF/config/tmux/repo-switcher.sh}"
+SESSION_SWITCHER="${NIXCONF_MENU_SESSION_SWITCHER:-$NIXCONF/config/tmux/session-switcher.sh}"
+SSH_SWITCHER="${NIXCONF_MENU_SSH_SWITCHER:-$NIXCONF/config/tmux/ssh-switcher.sh}"
 
-[ -d "$NIXCONF/config" ] || {
-  log "NIXCONF missing: $NIXCONF"
-  tmux display-message "nixconf not found: $NIXCONF"
+require_script() {
+  [ -r "$1" ] && return 0
+  log "missing script: $1"
+  tmux display-message "nixconf: missing script $1"
   exit 0
 }
 
 case "${1:-}" in
 sessions)
   log "sessions"
+  require_script "$SESSION_SWITCHER"
   exec bash "$SESSION_SWITCHER"
   ;;
 new-session)
@@ -37,10 +41,12 @@ new-session)
   ;;
 repo-switch)
   log "repo-switch"
-  exec "$REPO_SWITCHER"
+  require_script "$REPO_SWITCHER"
+  exec bash "$REPO_SWITCHER"
   ;;
 ssh)
   log "ssh"
+  require_script "$SSH_SWITCHER"
   exec bash "$SSH_SWITCHER"
   ;;
 lazygit)
