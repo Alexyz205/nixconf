@@ -12,7 +12,7 @@ metadata:
 
 The ArtCraft suite is a set of GUI apps installed from pinned upstream release
 tarballs on Linux x86_64. They are feature modules under
-`modules/desktop/artcraft.nix`; the flake outputs are also named
+`modules/creative/artcraft.nix`; the flake outputs are also named
 `photocraft`, `lightcraft`, etc.
 
 | Binary       | App        | Replaces        | Typical files        |
@@ -38,7 +38,7 @@ tarballs on Linux x86_64. They are feature modules under
 
 ## Updates
 
-Versions and hashes live in `modules/desktop/artcraft.nix`. To update:
+Versions and hashes live in `modules/creative/artcraft.nix`. To update:
 
 1. Check the latest `storytold/<app>` GitHub release and the
    `<app>-<version>-linux-x86_64.tar.gz` asset.

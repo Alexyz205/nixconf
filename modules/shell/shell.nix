@@ -3,8 +3,8 @@ let
   palette = import ../../config/theme;
   lan = import ../../config/network/lan.nix;
   # nh resolves nixosConfigurations.<hostname> from the system hostname
-  # verbatim; hosts like RNSW-APIGEON1 use an uppercase hostname while flake
-  # attributes are lowercase, so the rebuild aliases pass this explicitly.
+  # verbatim; hosts with an uppercase hostname have lowercase flake attributes,
+  # so the rebuild aliases pass the lowercase name explicitly.
   nhHost = "$(hostname | tr \"[:upper:]\" \"[:lower:]\")";
   baseAliases = {
     nf = "cd $NIXCONF";
@@ -24,8 +24,6 @@ let
   # always-on host that is woken/ssh'd first).
   lanAliases = {
     wsw = "wakeonlan ${lan.workstation.mac}";
-    # Corporate desktop: only works from the same L2 segment (10.113.64.0/24).
-    wsa = "wakeonlan ${lan.rnsw-apigeon1.mac}";
   };
   nixAliases = {
     nc = "nix flake check $NIXCONF";
@@ -42,9 +40,9 @@ let
   nixosAliases = {
     # Rebuilds all go through nh. `nr`/`nrb`/`nrt`/`nro` mirror
     # nixos-rebuild switch/build/test/boot, with nh's diff + nom output.
-    # nh auto-selects nixosConfigurations.<hostname> literally, and hosts such
-    # as RNSW-APIGEON1 carry an uppercase hostname while flake attrs are
-    # lowercase, so always pass the lowercased hostname explicitly.
+    # nh auto-selects nixosConfigurations.<hostname> literally; hosts with an
+    # uppercase hostname have lowercase flake attrs, so always pass the
+    # lowercased hostname explicitly.
     nr = "nh os switch $NIXCONF -H ${nhHost}";
     nrb = "nh os build $NIXCONF -H ${nhHost}";
     nrt = "nh os test $NIXCONF -H ${nhHost}";
@@ -68,7 +66,7 @@ let
   #
   # nh parses dots in an explicit config key as an attribute path, so profiles
   # whose username contains a dot use nh's auto-detection instead: with no
-  # `#key`, nh resolves `$USER@$HOSTNAME` (RNSL-APIGEON5).
+  # `#key`, nh resolves `$USER@$HOSTNAME`.
   hmAliases =
     profile:
     let

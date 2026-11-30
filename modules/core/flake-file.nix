@@ -9,7 +9,7 @@
     outputs = "inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } { imports = [ inputs.flake-parts.flakeModules.touchup { touchup.attr.formatter.enable = false; } ] ++ (inputs.import-tree ./modules { }).imports; }";
 
     # Core inputs only. Every other input is declared by the feature module that
-    # consumes it (e.g. sops-nix in modules/system/sops.nix, stylix in the
+    # consumes it (e.g. sops-nix in modules/platform/sops.nix, stylix in the
     # workstation) and collected into flake.nix by `nix run .#write-flake`.
     inputs = {
       nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";

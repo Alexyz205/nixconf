@@ -86,6 +86,11 @@ in
       default = { };
     };
     mkHostCommon = lib.mkOption { type = lib.types.raw; };
+    homeManagerApi = lib.mkOption {
+      type = lib.types.raw;
+      default = { };
+      description = "Home-manager helpers exported to downstream flakes.";
+    };
     mkDarwinCommon = lib.mkOption { type = lib.types.raw; };
     mkBtrfsLayout = lib.mkOption { type = lib.types.raw; };
   };

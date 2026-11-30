@@ -1,5 +1,5 @@
 _: {
-  # Moonlight is the client; the Sunshine host runs on Windows (rnsw-studio1).
+  # Moonlight is the client; the Sunshine host runs on a remote Windows machine.
   # See docs/moonlight-sunshine.md for the host-side setup and recommended
   # bitrate/codec settings. RDP (Remmina/FreeRDP) stays installed as a console
   # fallback for the same machine.

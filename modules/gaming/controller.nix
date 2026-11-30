@@ -14,7 +14,7 @@
         # as a joystick. xpadneo provides the HID driver.
         hardware.xpadneo.enable = true;
 
-        # security.lockKernelModules (modules/system/security.nix) sets
+        # security.lockKernelModules (modules/platform/security.nix) sets
         # kernel.modules_disabled=1 right after boot, so udev can never autoload
         # a driver for a controller plugged in later: the HID device appears on
         # the bus but stays unbound and no /dev/input node is created. Load the

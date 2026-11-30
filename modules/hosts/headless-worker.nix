@@ -71,7 +71,7 @@ let
             # SSH key from existing YubiKey pub (no hardware needed at runtime)
             modules = {
               # The server tier enables the base + server feature set (see
-              # modules/flake/nixos.nix); only host-specific deltas live here.
+              # modules/core/nixos.nix); only host-specific deltas live here.
               users.extraGroups = [
                 "wheel"
                 "podman"

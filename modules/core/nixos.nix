@@ -57,6 +57,7 @@ let
     "hiddenApps"
     "lock"
     "chromium"
+    "gitlab"
     "claude"
     "discord"
     "steam"
@@ -65,7 +66,6 @@ let
     "controller"
     "thunderbird"
     "youtubeMusic"
-    "gitlab"
     "blender"
     "freecad"
     "imv"
@@ -157,5 +157,13 @@ in
       desktop = [ (enableTier desktopNames) ];
     };
     inherit mkHostCommon;
+  };
+
+  # Public API for downstream flakes (e.g. a private work configuration) that
+  # build hosts on top of these feature modules without vendoring them.
+  config.flake.lib = {
+    inherit (config.nixconf) mkHostCommon nixosFeatures;
+    nixosModules = config.nixconf.modules.nixos;
+    homeManager = config.nixconf.homeManagerApi;
   };
 }

@@ -19,7 +19,7 @@ configs set `userDirectories = [ ]`; persisting `.ssh` etc. is only needed when
 
 ## Layout
 
-`modules/system/disko.nix` keeps `/root` as the installer/recovery root and
+`modules/platform/disko.nix` keeps `/root` as the installer/recovery root and
 adds:
 
 ```text

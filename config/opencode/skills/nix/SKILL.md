@@ -49,8 +49,8 @@ owns its `enable` option, packages, and aliases:
 ## Composition Tiers
 
 - `config.nixconf.modules.nixos` collects every feature module (from `import-tree`)
-- `flake/nixos.nix` bundles them into tiers: `nixosFeatures.base` → `server` → `desktop` (each extends the previous)
-- `flake/home-manager.nix` composes `baseModules` + `extras` (each extra = module + `enable` flag)
+- `core/nixos.nix` bundles them into tiers: `nixosFeatures.base` → `server` → `desktop` (each extends the previous)
+- `core/home-manager.nix` composes `baseModules` + `extras` (each extra = module + `enable` flag)
 - Compose features into tiers instead of listing every module in every host
 
 ## Hosts (Leaves)

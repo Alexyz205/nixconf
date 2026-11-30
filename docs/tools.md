@@ -10,10 +10,15 @@ end; their configuration lives in their own feature modules.
 
 | Source                     | Scope                                                                                                        | Where                |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------- |
-| `modules/shell/*`          | interactive shell, terminal, file navigation                                                                 | NixOS + home-manager |
+| `modules/shell/*`          | interactive shell, terminal, file navigation, fuzzy finding                                                  | NixOS + home-manager |
 | `modules/dev/packages.nix` | package groups (`basic`, `nixTools`, `ciSecurity`, `nixPackaging`, `lsp`, `security`, `devTools`, `desktop`) | NixOS + home-manager |
-| `modules/dev/*`            | git, lazygit, LazyVim, OpenCode, devenv, containers, GitLab, Bitwarden                                       | NixOS + home-manager |
-| `modules/system/*`         | boot, disko, sops, SSH, YubiKey, monitoring, backup, Secure Boot, Wake-on-LAN                                | NixOS                |
+| `modules/dev/*`            | git, lazygit, LazyVim, OpenCode, devenv                                                                      | NixOS + home-manager |
+| `modules/platform/*`       | boot, disko, nix, users, SSH, sops, security, YubiKey, network, monitoring                                   | NixOS                |
+| `modules/services/*`       | podman, containers, Ollama, Nextcloud, NAS, restic backup, Tailscale                                         | NixOS                |
+| `modules/apps/*`           | Chromium, Thunderbird, imv, YouTube Music, Claude, Discord, Bitwarden, RDP                                   | NixOS + home-manager |
+| `modules/desktop/*`        | niri, Noctalia, lock screen, wallpaper, hidden-apps                                                          | NixOS + home-manager |
+| `modules/gaming/*`         | Steam, Heroic, Prism, controller, Dofus, Ganymede, Moonlight, Moonshine                                      | NixOS + home-manager |
+| `modules/creative/*`       | Blender, FreeCAD, ArtCraft suite                                                                             | NixOS + home-manager |
 | `devenv.nix`               | only this repo's build/test prerequisites                                                                    | repo dev shell       |
 | per-project `devenv.nix`   | compilers, Terraform, kubectl, Helm, language runtimes                                                       | each project         |
 | flake inputs               | `pkgs.opencode`, custom ArtCraft/niri packages                                                               | flake                |
@@ -39,7 +44,7 @@ by the host/profile tiers.
 | zoxide            | `z`, `zi`                                                        | Frecency directory jumping (`z nixconf`)                                                |
 | fzf               | `fzf`                                                            | Fuzzy finder for files, shell history and LazyVim                                       |
 | eza               | `ls`, `ll`, `la`, `lt`, `lta`, `ldir`, `lm`, `lz`, `ldu`, `ldus` | `ls` replacement with git status, icons, tree                                           |
-| bat               | `bat`                                                            | Syntax highlighter; pager for files, `git diff`, `gh`/`glab` (plain style, no grid)     |
+| bat               | `bat`                                                            | Syntax highlighter; pager for files, `git diff`, `gh` (plain style, no grid)            |
 | yazi              | `y`                                                              | Terminal file manager with previews, mounts, bulk rename                                |
 | television (`tv`) | `tv`, `f`                                                        | Fuzzy picker for files, history, channels; powers `f`                                   |
 | Ghostty           | `ghostty`                                                        | GPU terminal; tmux integration and config                                               |
@@ -89,7 +94,7 @@ by the host/profile tiers.
 Notes:
 
 - `nh` handles sudo/elevation and shows a diff before activation. On profiles
-  whose username contains a dot (`alexis.pigeon@...`) `hm` uses nh's
+  whose username contains a dot `hm` uses nh's
   auto-detection (`nh home switch $NIXCONF`) because nh treats dotted explicit
   keys as attribute paths.
 - `nr`/`nrb`/`nrt`/`nro` mirror `nixos-rebuild switch/build/test/boot`; `dr`/
@@ -113,7 +118,7 @@ Configuration:
 - `.yamllint.yml` is `extends: relaxed` with `line-length` disabled.
 - `.gitleaks.toml` allowlists the FIDO2 resident-key handle at
   `config/ssh/id_ed25519_sk_rk_alexis-perso` (the private key never leaves the
-  YubiKey) and the same filename string in `modules/system/yubikey.nix`.
+  YubiKey) and the same filename string in `modules/platform/yubikey.nix`.
 - `repo:security` skips that one file; see the note at the end.
 
 Commands:
@@ -155,7 +160,7 @@ These are installed globally so LazyVim/OpenCode and any editor find them on
 
 | Tool                            | Purpose                                                                              |
 | ------------------------------- | ------------------------------------------------------------------------------------ |
-| `sops`                          | Edit/decrypt encrypted YAML (`secrets/secrets.yaml`, `secrets/corp.yaml`)            |
+| `sops`                          | Edit/decrypt encrypted YAML (`secrets/secrets.yaml`)                                 |
 | `age`                           | Modern encryption used by sops; YubiKey plugin for hardware identity                 |
 | `age-plugin-yubikey`            | Age identity backed by the YubiKey                                                   |
 | `gnupg`                         | GPG keys/signing where needed                                                        |
@@ -163,34 +168,33 @@ These are installed globally so LazyVim/OpenCode and any editor find them on
 | `ssh`, `ssh-keygen`             | SSH keys, resident FIDO2 keys, initrd/remote access                                  |
 | `pamu2fcfg`, `pam_u2f`, `ykman` | FIDO2 enrollment, sudo/login/U2F mapping, YubiKey management                         |
 | `bitwarden` (`bw` + desktop)    | Password manager / CLI                                                               |
-| `gh`, `glab`                    | GitHub/GitLab CLIs; credentials come from interactive login, not sops                |
+| `gh`                            | GitHub CLI; credentials come from interactive login, not sops                        |
 
 Rules: never print or commit plaintext secrets; `sec` edits
-`secrets/secrets.yaml` and `secc` edits `secrets/corp.yaml`; decryption needs
-the YubiKey except on the workstation (software age key). `gh auth login` and
-`glab auth login` store their token in the OS keyring (or their own 0600 config
-when no keyring runs); the repo only wires the non-secret credential helpers.
-Git identity follows the directory tree: `~/repos/work/` is work,
-`~/repos/personal/` is personal.
+`secrets/secrets.yaml`; decryption needs the YubiKey except on the workstation
+(software age key). `gh auth login` stores its token in the OS keyring (or its
+own 0600 config when no keyring runs); the repo only wires the non-secret
+credential helper. Git identity follows the directory tree: `~/repos/personal/`
+is personal.
 
 ## Containers, infrastructure and AI
 
-| Tool                  | Purpose                                                                        |
-| --------------------- | ------------------------------------------------------------------------------ |
-| `podman`              | Rootless container runtime, docker-compatible socket                           |
-| `docker`              | Podman's docker-compatible CLI wrapper                                         |
-| `lazydocker` (`ld`)   | TUI for containers, logs, stats, pruning                                       |
-| `devpod` (`ds`, `du`) | Devcontainer workspaces over SSH                                               |
-| `devenv`              | Per-repo declarative dev environments; auto-activates on `cd`                  |
-| `uv`                  | Fast Python installer/resolver (with OpenCode MCP / personal profiles)         |
-| `opencode`            | AI coding agent; config in `config/opencode`, MCP servers                      |
-| `nvim` (LazyVim)      | Editor with the LSP/formatter set above, gitlab.nvim, yazi.nvim, opencode.nvim |
+| Tool                  | Purpose                                                                |
+| --------------------- | ---------------------------------------------------------------------- |
+| `podman`              | Rootless container runtime, docker-compatible socket                   |
+| `docker`              | Podman's docker-compatible CLI wrapper                                 |
+| `lazydocker` (`ld`)   | TUI for containers, logs, stats, pruning                               |
+| `devpod` (`ds`, `du`) | Devcontainer workspaces over SSH                                       |
+| `devenv`              | Per-repo declarative dev environments; auto-activates on `cd`          |
+| `uv`                  | Fast Python installer/resolver (with OpenCode MCP / personal profiles) |
+| `opencode`            | AI coding agent; config in `config/opencode`, MCP servers              |
+| `nvim` (LazyVim)      | Editor with the LSP/formatter set above, yazi.nvim, opencode.nvim      |
 
 Rootless podman loads `storage.rootless.conf.d/10-nixos-rootless.conf` with
-`overlay.ignore_chown_errors = "true"`. Layers carrying UIDs/GIDs no subuid range
-can map (corp images built from AD/idmapped trees, e.g. `dxyzsdk`) then unpack
-with those IDs squashed to the calling user instead of failing the pull with
-"potentially insufficient UIDs or GIDs". Rootful is untouched.
+`overlay.ignore_chown_errors = "true"`. Layers carrying UIDs/GIDs that no
+subuid range can map then unpack with those IDs squashed to the calling user
+instead of failing the pull with "potentially insufficient UIDs or GIDs".
+Rootful is untouched.
 
 ## System operations
 
@@ -199,10 +203,8 @@ with those IDs squashed to the calling user instead of failing the pull with
 | Monitoring     | `node_exporter`, `smartd`, btrfs scrub, journald limits | Metrics on `127.0.0.1:9100`, disk health, silent-corruption detection        |
 | Backup         | `restic` service, `restic-nas`                          | Daily encrypted/pruned snapshots; enabled on workstation and headless-worker |
 | Secure Boot    | `lanzaboote`, `sbctl`                                   | Signed UKIs; opt-in after key enrollment                                     |
-| Wake-on-LAN    | `ethtool`, `wakeonlan`                                  | Magic-packet wake (`wol`, `wsw`, `wsa`); hibernate/TPM2 on rnsw              |
+| Wake-on-LAN    | `ethtool`, `wakeonlan`                                  | Magic-packet wake (`wol`, `wsw`); hibernate/TPM2 opt-in                      |
 | Remote desktop | `moonlight-qt`, `remmina`, `freerdp`                    | Sunshine/Moonlight for low latency; RDP console fallback                     |
-| Work SSH       | `sync-work-ssh`                                         | Fleet aliases from infra_management into ~/.ssh/config.d/work                |
-| VPN            | `gpclient`, `gpvpn`                                     | GlobalProtect SSO via the external browser; `pkexec` sets up the tunnel      |
 | Networking     | NetworkManager/systemd-networkd, `nmcli`, `resolvectl`  | Wired/Wi-Fi, DNS, firewall                                                   |
 | Disks          | `disko`, `lsblk`, `udisksctl`, `mount`                  | Declarative layout and inspection                                            |
 | Remote deploy  | `deploy-rs`, `nixos-anywhere`                           | Push closures; install over SSH                                              |
@@ -286,9 +288,9 @@ allowlist is deliberate and documented here.
 
 ## Desktop applications (not dev tools)
 
-The desktop modules install Chromium, Claude, Discord, Steam/Heroic, Prism,
+The apps, gaming and creative modules install Chromium, Claude, Discord, Steam/Heroic, Prism,
 Moonlight (moonshine), Thunderbird, YouTube Music, GitLab tooling, imv,
 ArtCraft (Photo/Light/PDF/Film/Word/Grid/Cad/Deck/SoundCraft), Blender and
-FreeCAD. They are enabled by the `desktop` tier and the `personalExtra`/`workExtra`
+FreeCAD. They are enabled by the `desktop` tier and the `personalExtra`
 profiles; see their modules for details. `vlc` is Linux-only; macOS gets a
 smaller subset.

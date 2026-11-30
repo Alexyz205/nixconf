@@ -1,6 +1,6 @@
 # Backups (restic)
 
-`modules/system/backup.nix` wires a daily `restic` backup with pruning. It is
+`modules/services/backup.nix` wires a daily `restic` backup with pruning. It is
 **off by default** because the repository URL is environment-specific (NAS,
 S3/B2, SFTP). Once a destination exists, enabling it on a host is two settings
 plus one secret.
@@ -114,7 +114,7 @@ host with `modules.backup.enable`.
 
 ## NAS side
 
-`backup-nas` runs `modules/system/nas.nix`: ZFS pool `tank` with `longhorn`,
+`backup-nas` runs `modules/services/nas.nix`: ZFS pool `tank` with `longhorn`,
 `restic`, and `backup` datasets, an NFSv4 export of
 `/srv/nfs/longhorn` for Longhorn, SFTP-only `backup` user, ZFS auto-snapshots and
 monthly scrub, NUT, and a weekly `syncoid` job to a USB pool named `offsite`.

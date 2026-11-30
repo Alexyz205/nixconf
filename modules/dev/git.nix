@@ -21,12 +21,12 @@ let
     userName = lib.mkOption {
       type = lib.types.str;
       default = "Alexyz205";
-      description = "Default committer name, used outside the work and personal directories.";
+      description = "Default committer name, used outside the personal directory.";
     };
     userEmail = lib.mkOption {
       type = lib.types.str;
       default = "anathos205@gmail.com";
-      description = "Default committer email, used outside the work and personal directories.";
+      description = "Default committer email, used outside the personal directory.";
     };
     personalUserName = lib.mkOption {
       type = lib.types.str;
@@ -37,21 +37,6 @@ let
       type = lib.types.str;
       default = "anathos205@gmail.com";
       description = "Committer email applied to repositories under personalDir.";
-    };
-    workUserName = lib.mkOption {
-      type = lib.types.str;
-      default = "Alexis Pigeon";
-      description = "Committer name applied to repositories under workDir.";
-    };
-    workUserEmail = lib.mkOption {
-      type = lib.types.str;
-      default = "alexis.pigeon@take2games.com";
-      description = "Committer email applied to repositories under workDir.";
-    };
-    workDir = lib.mkOption {
-      type = lib.types.str;
-      default = "~/repos/work/";
-      description = "Directory whose repositories use the work identity. Keep the trailing slash.";
     };
     personalDir = lib.mkOption {
       type = lib.types.str;
@@ -136,10 +121,9 @@ let
           fetch.fsckObjects = true;
           branch.sort = "-committerdate";
           tag.sort = "-taggerdate";
-          # Shortcuts resolve to HTTPS so gh/glab's credential helpers are used
+          # Shortcuts resolve to HTTPS so gh's credential helper is used
           # instead of relying on a per-context SSH key.
           url."https://github.com/".insteadOf = "gh:";
-          url."https://git.dxyz.pro/".insteadOf = "gl:";
           credential."https://github.com".helper = [
             ""
             "!${pkgs.gh}/bin/gh auth git-credential"
@@ -154,24 +138,13 @@ let
             condition = "gitdir:${cfg.personalDir}";
             path = "~/.config/git/config-personal";
           }
-          {
-            condition = "gitdir:${cfg.workDir}";
-            path = "~/.config/git/config-work";
-          }
         ];
       };
-      home.file = {
-        ".config/git/config-personal".text = ''
-          [user]
-            name = ${cfg.personalUserName}
-            email = ${cfg.personalUserEmail}
-        '';
-        ".config/git/config-work".text = ''
-          [user]
-            name = ${cfg.workUserName}
-            email = ${cfg.workUserEmail}
-        '';
-      };
+      home.file.".config/git/config-personal".text = ''
+        [user]
+          name = ${cfg.personalUserName}
+          email = ${cfg.personalUserEmail}
+      '';
       programs.zsh.shellAliases = gitAliases;
     };
 in

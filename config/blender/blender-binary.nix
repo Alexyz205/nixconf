@@ -1,4 +1,4 @@
-# Upstream portable Blender, used by modules/desktop/blender.nix instead of
+# Upstream portable Blender, used by modules/creative/blender.nix instead of
 # nixpkgs' source build.
 #
 # Why: `pkgs.blender.override { cudaSupport = true; }` compiles Cycles CUDA and

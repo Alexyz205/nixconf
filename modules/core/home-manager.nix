@@ -73,10 +73,6 @@ let
       moonlight
       { modules.moonlight.enable = true; }
     ];
-    globalprotect = [
-      globalprotect
-      { modules.globalprotect.enable = true; }
-    ];
     claude = [
       claude
       { modules.claude.enable = true; }
@@ -148,7 +144,7 @@ let
     ++ extras.soundcraft;
 
   # One shared predicate for every profile and host (see nixconf.unfreePackages
-  # in modules/flake/options.nix), so a new unfree package is allowed in one
+  # in modules/core/options.nix), so a new unfree package is allowed in one
   # place instead of drifting between per-host lists.
   allowDefaultUnfree = {
     nixpkgs.config.allowUnfreePredicate = config.nixconf.allowUnfreePredicate;
@@ -190,29 +186,6 @@ let
       }
     ];
 
-  # Tier 2 — the RNSL work station. The default set plus the 3D CAD stack (no
-  # claude/thunderbird/nextcloud); keep the name so work-only additions have an
-  # obvious home.
-  workExtra =
-    defaultExtra
-    ++ extras.freecad
-    ++ extras.blender
-    ++ extras.globalprotect
-    ++ [
-      {
-        # Corporate fleet aliases (tk2edcdxzci1, ...) generated from the local
-        # infra_management checkout into ~/.ssh/config.d/work.
-        modules.ssh.workHosts = true;
-        modules.git = {
-          userName = "Alexis Pigeon";
-          userEmail = "alexis.pigeon@take2games.com";
-        };
-        modules.gitlab.hosts = [ "git.dxyz.pro" ];
-      }
-      { modules.opencode.mcp.freecad.enable = true; }
-      { modules.chromium.okta = true; }
-    ];
-
   # macOS can't run the Linux-only packages (artcraft/youtube-music,
   # and the `desktop` group's vlc which has no aarch64-darwin build), so it gets
   # a cross-platform subset of the default set.
@@ -221,14 +194,13 @@ let
     ++ extras.yubikey
     ++ extras.ghostty
     ++ extras.containers
-    ++ extras.gitlab
     ++ extras.bitwarden
     ++ [ { modules.packages.desktop = true; } ];
 
   # Required for standalone home-manager on non-NixOS Linux: wires nix.sh into
   # the shell config so $HOME/.nix-profile/bin lands on PATH in managed shells.
   # Every non-darwin standalone config targets a non-NixOS host (Ubuntu desktop,
-  # server, container, RNSL), so this is auto-derived from the system instead of
+  # server, container), so this is auto-derived from the system instead of
   # hand-listed per host — any future Linux profile gets it for free.
   genericLinux = {
     targets.genericLinux.enable = true;
@@ -338,6 +310,18 @@ in
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
+  # Public API for downstream flakes that build their own profiles from these
+  # home-manager modules and the shared extra tiers.
+  nixconf.homeManagerApi = {
+    inherit
+      baseModules
+      extras
+      defaultExtra
+      mkHome
+      ;
+    homeManagerModules = config.nixconf.modules.homeManager;
+  };
+
   flake.homeConfigurations = {
     "alexis@macos" = mkHome {
       system = "aarch64-darwin";
@@ -352,14 +336,6 @@ in
       homeDirectory = "/home/alexis";
       hmProfile = "alexis@linux";
       extra = personalExtra;
-    };
-    # The RNSL work station (Ubuntu/GNOME) uses workExtra.
-    "alexis.pigeon@RNSL-APIGEON5" = mkHome {
-      system = "x86_64-linux";
-      username = "alexis.pigeon";
-      homeDirectory = "/home/alexis.pigeon";
-      hmProfile = "alexis.pigeon@RNSL-APIGEON5";
-      extra = workExtra;
     };
     # Headless Ubuntu server: terminal-only, no GUI extras.
     "alexis@server" = mkHome {

@@ -1,12 +1,12 @@
 # Secure Boot (lanzaboote)
 
-`modules/system/secure-boot.nix` brings in
+`modules/platform/secure-boot.nix` brings in
 [lanzaboote](https://github.com/nix-community/lanzaboote). It replaces
 systemd-boot with lanzaboote's signed loader and installs one signed Unified
 Kernel Image (UKI) per generation under `/boot/EFI/Linux`, keeping the kernel
 and initrd in `/boot/EFI/nixos`.
 
-It is **off by default** (`optInNames` in `modules/flake/nixos.nix`) and enabled
+It is **off by default** (`optInNames` in `modules/core/nixos.nix`) and enabled
 on both hosts:
 
 | Host              | Keys                  | `autoGenerateKeys` | `autoEnrollKeys` | `autoReboot` |
@@ -49,7 +49,7 @@ unsigned artifacts (`installUnsigned` defaults to `autoGenerateKeys.enable`).
   admin password to disable Secure Boot in firmware.
 - The disko ESP is 1 GiB. A kernel+initrd pair is ~45 MB, so
   `configurationLimit = 10` uses ~450 MB. Lower it in
-  `modules/system/boot.nix` if `/boot` gets tight.
+  `modules/platform/boot.nix` if `/boot` gets tight.
 
 ## Manual enrollment (workstation)
 

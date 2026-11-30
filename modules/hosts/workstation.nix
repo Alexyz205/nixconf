@@ -179,7 +179,7 @@ let
               # repository still gets the right identity but no work credential.
               gitlab.hosts = [ "gitlab.alexyz.org" ];
               # Host-specific deltas only: the desktop tier enables the base,
-              # server and desktop feature set (see modules/flake/nixos.nix).
+              # server and desktop feature set (see modules/core/nixos.nix).
               # BBR + fq + larger buffers, and disable EEE on the Intel I225-V
               # (igc) NIC, which otherwise flaps the 2.5GbE link.
               networkTuning = {
