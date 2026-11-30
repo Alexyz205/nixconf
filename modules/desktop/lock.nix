@@ -163,7 +163,11 @@ in
                 background = {
                   # Explicit path wins over stylix's image: use the wallpaper
                   # selected in modules.wallpaper.lock.
-                  path = lib.mkForce (toString config.modules.wallpaper.lockPath);
+                  #
+                  # Interpolate instead of `toString`: toString drops the store
+                  # reference, so the flake-source path it embeds gets garbage
+                  # collected and hyprlock falls back to a flat color.
+                  path = lib.mkForce "${config.modules.wallpaper.lockPath}";
                   blur_passes = 3;
                   blur_size = 8;
                 };

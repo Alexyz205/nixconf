@@ -16,8 +16,11 @@ let
       wallpaper ? null,
     }:
     let
+      # Interpolate the fallback instead of `toString`: toString drops the store
+      # reference, so a garbage collection can delete the wallpaper the swaybg
+      # argv still points at.
       wallpaperPath =
-        if wallpaper != null then wallpaper else toString palette.wallpapers.${palette.defaultWallpaper};
+        if wallpaper != null then wallpaper else "${palette.wallpapers.${palette.defaultWallpaper}}";
 
       # workspace "name" {} in declaration order (extraSettings preserves order,
       # unlike the `workspaces` option which sorts alphabetically).
