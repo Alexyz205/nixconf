@@ -57,7 +57,10 @@ in
             nix.enable = false;
             shell.enable = true;
             git.enable = true;
-            ssh.enable = true;
+            ssh = {
+              enable = true;
+              identityFiles = [ "~/.ssh/id_ed25519_macbook" ];
+            };
             bat.enable = true;
             eza.enable = true;
             zoxide.enable = true;

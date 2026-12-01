@@ -59,6 +59,22 @@ Commit only the `.pub`. On every machine, `cd ~/.ssh && ssh-keygen -K`
 downloads the resident handles present on the inserted key; `modules.yubikey`
 ships the public key and adds it to `IdentityFile`.
 
+## Per-machine software key
+
+The YubiKey resident handle only works on a host where the key is inserted, so
+a machine without a USB port (or a fallback when the handle is missing) uses a
+software Ed25519 key. Generate it once per machine with a passphrase:
+
+```bash
+ssh-keygen -t ed25519 -a 100 -C "alexis@macbook" -f ~/.ssh/id_ed25519_macbook
+install -m 644 ~/.ssh/id_ed25519_macbook.pub config/ssh/macbook.pub
+```
+
+Commit only the `.pub`. Every host authorizes `config/ssh/macbook.pub` through
+`modules.users` (guarded by `pathExists` and trimmed, like `iphone.pub`), so one
+file covers the fleet. The client registers it with `modules.ssh.identityFiles`
+(the macbook adds `~/.ssh/id_ed25519_macbook`).
+
 ## Server side
 
 `modules.ssh` (NixOS) enables OpenSSH with password and keyboard-interactive

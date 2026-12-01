@@ -5,6 +5,14 @@ _: {
       lib,
       ...
     }:
+    let
+      # Per-machine software key authorized on every host. Same flat .pub
+      # convention as config/ssh/iphone.pub; absent file = no extra key.
+      machinePub = ../../config/ssh/macbook.pub;
+      machineKeys = lib.optional (builtins.pathExists machinePub) (
+        lib.trim (builtins.readFile machinePub)
+      );
+    in
     {
       options.modules.users = {
         enable = lib.mkEnableOption "User account + sudo";
@@ -54,7 +62,7 @@ _: {
           isNormalUser = true;
           inherit (config.modules.users) uid;
           extraGroups = config.modules.users.extraGroups;
-          openssh.authorizedKeys.keys = config.modules.users.authorizedKeys;
+          openssh.authorizedKeys.keys = config.modules.users.authorizedKeys ++ machineKeys;
           inherit (config.modules.users) hashedPasswordFile;
         };
         security.sudo.wheelNeedsPassword = true;

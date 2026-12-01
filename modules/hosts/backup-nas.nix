@@ -13,6 +13,10 @@ let
   # public line to config/ssh/iphone.pub; absent file = no extra key.
   phonePub = ../../config/ssh/iphone.pub;
   phoneKeys = lib.optional (builtins.pathExists phonePub) (lib.trim (builtins.readFile phonePub));
+  machinePub = ../../config/ssh/macbook.pub;
+  machineKeys = lib.optional (builtins.pathExists machinePub) (
+    lib.trim (builtins.readFile machinePub)
+  );
   features = config.nixconf.nixosFeatures.base;
   mkBtrfsLayout = config.nixconf.mkBtrfsLayout;
   mkHostCommon = config.nixconf.mkHostCommon;
@@ -143,7 +147,8 @@ let
               openssh.authorizedKeys.keys = [
                 "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOBMQLDh11pxkVlW041VH9OmAYhpSwVwFu7vbOezQrIU alexis@workstation"
               ]
-              ++ phoneKeys;
+              ++ phoneKeys
+              ++ machineKeys;
             };
             users.users.${config.modules.users.userName}.openssh.authorizedKeys.keys = [
               (lib.trim (builtins.readFile yubiPub))

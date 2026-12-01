@@ -10,6 +10,10 @@ let
   lib = inputs.nixpkgs.lib;
   phonePub = ../../config/ssh/iphone.pub;
   phoneKeys = lib.optional (builtins.pathExists phonePub) (lib.trim (builtins.readFile phonePub));
+  machinePub = ../../config/ssh/macbook.pub;
+  machineKeys = lib.optional (builtins.pathExists machinePub) (
+    lib.trim (builtins.readFile machinePub)
+  );
 in
 {
   flake.nixosConfigurations.backup-nas-minimal = inputs.nixpkgs.lib.nixosSystem {
@@ -59,7 +63,8 @@ in
               "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOBMQLDh11pxkVlW041VH9OmAYhpSwVwFu7vbOezQrIU alexis@workstation"
               (lib.trim (builtins.readFile yubiPub))
             ]
-            ++ phoneKeys;
+            ++ phoneKeys
+            ++ machineKeys;
           };
           users.users.alexis = {
             isNormalUser = true;
@@ -68,7 +73,8 @@ in
               "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOBMQLDh11pxkVlW041VH9OmAYhpSwVwFu7vbOezQrIU alexis@workstation"
               (lib.trim (builtins.readFile yubiPub))
             ]
-            ++ phoneKeys;
+            ++ phoneKeys
+            ++ machineKeys;
           };
           security.sudo.wheelNeedsPassword = false;
 
