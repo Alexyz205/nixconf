@@ -90,20 +90,20 @@ starship, tmux, tools, aliases) from a standalone home-manager profile:
 
 It installs Nix via the official installer (downloaded to a temp file — never
 `curl | sh`), uses the checkout it is run from (or clones the repo when run
-standalone), and activates the matching home-manager config (`alexyz@container`
+standalone), and activates the matching home-manager config (`alexis@container`
 for containers, `alexis@server` for servers). Container mode is restricted to
-`alexyz`; the devcontainer Dockerfile creates that user before `install.sh` runs.
+`alexis`; the devcontainer Dockerfile creates that user before `install.sh` runs.
 
 ### DevPod / devcontainer
 
 `.devcontainer/devcontainer.json` builds from the stock `ubuntu:24.04` image. A
-tiny `.devcontainer/Dockerfile` renames Ubuntu's `ubuntu` user to `alexyz`
+tiny `.devcontainer/Dockerfile` renames Ubuntu's `ubuntu` user to `alexis`
 (keeping UID/GID 1000), installs the setup dependencies, configures
 passwordless sudo, and prepares `/nix` for a single-user install. DevPod then
-remaps `alexyz` to the host UID/GID.
+remaps `alexis` to the host UID/GID.
 The `containers` module already sets DevPod's `DOTFILES_URL` to this repo and
 `DOTFILES_SCRIPT=scripts/install.sh`, so `devpod up` clones the dotfiles and runs
-the script as `alexyz` after setup. The script prefers the mounted
+the script as `alexis` after setup. The script prefers the mounted
 `/workspaces/<repo>` checkout over the dotfiles clone, then links
 `~/repos/personal/nixconf` to it so `NIXCONF` stays stable and flake evaluation
 stays pure.
@@ -136,7 +136,7 @@ home-manager, no chsh).
 
 DevPod still runs its mandatory `chown-workspace` on Linux. The `containers`
 module points DevPod's `DOCKER_PATH` at the real `podman` binary instead of the
-`podman-docker` shim; rootless Podman then maps `alexyz` back to your host UID,
+`podman-docker` shim; rootless Podman then maps `alexis` back to your host UID,
 so the chown is harmless. If `DOCKER_PATH` is overridden back to `docker` on a
 rootless setup, the local checkout can appear owned by `100999:100099` after
 `devpod up`. Restore it with:
@@ -169,7 +169,7 @@ Standalone home-manager profiles (`flake.homeConfigurations`):
 | `alexis@macos`     | alexis   | aarch64-darwin | macOS profile                    |
 | `alexis@linux`     | alexis   | x86_64-linux   | Linux profile                    |
 | `alexis@server`    | alexis   | x86_64-linux   | Headless server (terminal-only)  |
-| `alexyz@container` | alexyz   | x86_64-linux   | DevPod/devcontainer (ultra-lean) |
+| `alexis@container` | alexis   | x86_64-linux   | DevPod/devcontainer (ultra-lean) |
 
 The profile extras are layered (`modules/core/home-manager.nix`):
 `defaultExtra` is the base every interactive Linux profile starts from (sops,

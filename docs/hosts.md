@@ -11,7 +11,7 @@
 | `nixosConfigurations.proxmox-vm`         | NixOS VM      | minimal (`nix`, `users`, `ssh`), qemu-guest + cloud-init                                                                  |
 | `nixosConfigurations.installer-iso`      | USB ISO       | guided installer (`nixos-installer`)                                                                                      |
 | `darwinConfigurations.macbook`           | nix-darwin    | Homebrew + Ghostty                                                                                                        |
-| `homeConfigurations.*`                   | standalone HM | `alexis@linux`, `alexis@macos`, `alexis@server`, `alexyz@container`                                                       |
+| `homeConfigurations.*`                   | standalone HM | `alexis@linux`, `alexis@macos`, `alexis@server`, `alexis@container`                                                       |
 | `deploy.nodes.headless-worker`           | deploy-rs     | push a locally built closure to the server                                                                                |
 
 Hosts are composed from tiers defined in `modules/core/nixos.nix`: the tier

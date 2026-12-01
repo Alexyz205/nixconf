@@ -392,13 +392,13 @@ in
       hmProfile = "alexis@server";
       extra = extras.sops ++ extras.bitwarden;
     };
-    # DevPod/devcontainer profile. The Dockerfile creates alexyz before DevPod
+    # DevPod/devcontainer profile. The Dockerfile creates alexis before DevPod
     # runs the dotfiles script, and DevPod maps its UID/GID to the host.
-    "alexyz@container" = mkHome {
+    "alexis@container" = mkHome {
       system = "x86_64-linux";
-      username = "alexyz";
-      homeDirectory = "/home/alexyz";
-      hmProfile = "alexyz@container";
+      username = "alexis";
+      homeDirectory = "/home/alexis";
+      hmProfile = "alexis@container";
       modules = containerModules;
       enableModules = enableContainerModules;
       extra = containerExtra;

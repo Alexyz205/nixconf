@@ -3,9 +3,9 @@
 # install.sh — one installer for every nixconf target
 #
 # Commands:
-#   container (default)  Bootstrap inside a container / devpod as alexyz:
+#   container (default)  Bootstrap inside a container / devpod as alexis:
 #                        install Nix (single-user, no systemd), use the
-#                        mounted repo, activate the ultra-lean alexyz@container
+#                        mounted repo, activate the ultra-lean alexis@container
 #                        profile. DevPod's dotfiles support runs this after
 #                        setup (DOTFILES_URL/DOTFILES_SCRIPT context options).
 #   server               Bootstrap a new server / image: install Nix
@@ -69,9 +69,9 @@ usage() {
 Usage: install.sh [command] [options]
 
 Commands:
-  container (default)  Bootstrap inside a container / devpod as alexyz:
+  container (default)  Bootstrap inside a container / devpod as alexis:
                        single-user Nix, use the mounted repo, activate the
-                       alexyz@container profile (zsh, starship, tmux,
+                       alexis@container profile (zsh, starship, tmux,
                        lazygit/lazyvim, devenv, opencode).
   server               Bootstrap a new server/image: multi-user Nix (daemon),
                        clone repo, activate the server home-manager profile.
@@ -321,7 +321,7 @@ set_login_shell() {
     warn "zsh not found in the home-manager profile; keeping the default shell."
     return 0
   }
-  # alexyz gets passwordless sudo from the devcontainer Dockerfile for the
+  # alexis gets passwordless sudo from the devcontainer Dockerfile for the
   # privileged bits (symlink, /etc/shells, chsh).
   local sudo=""
   [[ "$(id -u)" == "0" ]] || sudo="sudo"
@@ -356,12 +356,12 @@ cmd_container() {
     log "Skipping container bootstrap (--skip / NIXCONF_SKIP): Nix, home-manager and the login shell are untouched."
     return 0
   fi
-  if [[ "$(id -un)" != "alexyz" ]]; then
-    err "Container mode only supports the alexyz dev user (running as $(id -un))."
-    err "Use the repo devcontainer; its Dockerfile creates alexyz before DevPod runs the dotfiles script."
+  if [[ "$(id -un)" != "alexis" ]]; then
+    err "Container mode only supports the alexis dev user (running as $(id -un))."
+    err "Use the repo devcontainer; its Dockerfile creates alexis before DevPod runs the dotfiles script."
     exit 1
   fi
-  HM_CONFIG="alexyz@container"
+  HM_CONFIG="alexis@container"
   ensure_nix single
   ensure_flakes
   clone_repo
@@ -375,7 +375,7 @@ cmd_container() {
 Container bootstrap complete.
 
 What was set up:
-  - User:         alexyz (DevPod remaps UID/GID to the host)
+  - User:         alexis (DevPod remaps UID/GID to the host)
   - Nix:          single-user (no daemon — containers have no systemd)
   - Flakes:       enabled in $HOME/.config/nix/nix.conf
   - Repo:         $INSTALL_DIR
