@@ -5,30 +5,42 @@
   ...
 }:
 let
-  # Terminal-only tooling: the default for every host. Nothing GUI, hardware,
-  # secret, or platform-specific lives here — those are opt-in extras.
-  baseModules = with config.nixconf.modules.homeManager; [
+  # Ultra-lean container tooling: only what is needed to develop this repo
+  # (Nix + editor + git/tmux). Project-specific LSPs/CI stay out of the global
+  # container package set and come from devenv or the editor instead.
+  coreModules = with config.nixconf.modules.homeManager; [
     packages
     nix
     shell
     git
     ssh
+  ];
+  shellModules = with config.nixconf.modules.homeManager; [
     bat
     eza
-    diskusage
     zoxide
     starship
     tmux
-    yazi
-    imv
+  ];
+  devModules = with config.nixconf.modules.homeManager; [
     lazygit
-    lazydocker
     lazyvim
-    btop
-    tv
     devenv
     opencode
   ];
+  containerModules = coreModules ++ shellModules ++ devModules;
+  # Every other profile keeps the full terminal set, including the GUI-adjacent
+  # and convenience tools that the container does not need.
+  baseModules =
+    containerModules
+    ++ (with config.nixconf.modules.homeManager; [
+      diskusage
+      yazi
+      imv
+      lazydocker
+      btop
+      tv
+    ]);
   # Opt-in extras, each gated by its own `enable` option. Every extra follows
   # the same shape: the feature module + the flag that switches it on.
   extras = with config.nixconf.modules.homeManager; {
@@ -176,15 +188,7 @@ let
     ++ extras.thunderbird
     ++ extras.nextcloud
     ++ extras.blender
-    ++ extras.freecad
-    ++ [
-      {
-        modules.opencode.mcp = {
-          blender.enable = true;
-          freecad.enable = true;
-        };
-      }
-    ];
+    ++ extras.freecad;
 
   # macOS can't run the Linux-only packages (artcraft/youtube-music,
   # and the `desktop` group's vlc which has no aarch64-darwin build), so it gets
@@ -206,59 +210,88 @@ let
     targets.genericLinux.enable = true;
   };
 
+  # Shared home base. The module enable flags live in separate modules so a
+  # reduced container module list never references options that were not
+  # imported.
+  commonModule =
+    { username, homeDirectory }:
+    {
+      pkgs,
+      lib,
+      ...
+    }:
+    {
+      home = {
+        inherit username homeDirectory;
+        stateVersion = "26.05";
+        # nixpkgs-unstable intentionally runs ahead of the latest
+        # home-manager release; the version skew is expected here.
+        enableNixpkgsReleaseCheck = false;
+      };
+      modules.packages = {
+        basic = lib.mkDefault true;
+        security = lib.mkDefault true;
+        devTools = lib.mkDefault true;
+      };
+      home.packages = [ pkgs.nixfmt ];
+      gtk.gtk4.theme = null;
+    };
+
+  enableAllModules =
+    { pkgs, ... }:
+    {
+      modules = {
+        nix.enable = true;
+        shell.enable = true;
+        ssh.enable = true;
+        git.enable = true;
+        bat.enable = true;
+        eza.enable = true;
+        diskusage.enable = true;
+        zoxide.enable = true;
+        starship.enable = true;
+        tmux.enable = true;
+        yazi.enable = true;
+        imv.enable = pkgs.stdenv.hostPlatform.isLinux;
+        lazygit.enable = true;
+        lazydocker.enable = true;
+        lazyvim.enable = true;
+        btop.enable = true;
+        tv.enable = true;
+        devenv.enable = true;
+        opencode.enable = true;
+      };
+    };
+
+  enableContainerModules = {
+    modules = {
+      nix.enable = true;
+      shell.enable = true;
+      ssh.enable = true;
+      git.enable = true;
+      bat.enable = true;
+      eza.enable = true;
+      zoxide.enable = true;
+      starship.enable = true;
+      tmux.enable = true;
+      lazygit.enable = true;
+      lazyvim.enable = true;
+      devenv.enable = true;
+      opencode.enable = true;
+    };
+  };
+
   mkHome =
     {
       system,
       username,
       homeDirectory,
       modules ? baseModules,
+      enableModules ? enableAllModules,
       extra ? [ ],
       hmProfile ? null,
     }:
     let
-      baseModule =
-        {
-          pkgs,
-          ...
-        }:
-        {
-          home = {
-            inherit username homeDirectory;
-            stateVersion = "26.05";
-            # nixpkgs-unstable intentionally runs ahead of the latest
-            # home-manager release; the version skew is expected here.
-            enableNixpkgsReleaseCheck = false;
-          };
-          # List of all Modules for home-manager profile
-          modules = {
-            packages = {
-              basic = true;
-              security = true;
-              devTools = true;
-            };
-            nix.enable = true;
-            shell.enable = true;
-            ssh.enable = true;
-            git.enable = true;
-            bat.enable = true;
-            eza.enable = true;
-            diskusage.enable = true;
-            zoxide.enable = true;
-            starship.enable = true;
-            tmux.enable = true;
-            yazi.enable = true;
-            imv.enable = pkgs.stdenv.hostPlatform.isLinux;
-            lazygit.enable = true;
-            lazydocker.enable = true;
-            lazyvim.enable = true;
-            btop.enable = true;
-            tv.enable = true;
-            devenv.enable = true;
-            opencode.enable = true;
-          };
-          home.packages = [ pkgs.nixfmt ];
-          gtk.gtk4.theme = null;
-        };
       # Point the hm aliases at this profile's own flake key so `hm` switches
       # the right configuration on standalone Linux profiles.
       shellTarget = inputs.nixpkgs.lib.mkIf (hmProfile != null) {
@@ -281,7 +314,8 @@ let
         inherit self;
       };
       modules = [
-        baseModule
+        (commonModule { inherit username homeDirectory; })
+        enableModules
       ]
       ++ modules
       ++ [ allowDefaultUnfree ]
@@ -289,23 +323,22 @@ let
       ++ linuxModules
       ++ [ shellTarget ];
     };
-  # Container profiles: terminal-only, no extras. Plain images run as root;
-  # devcontainer base images run as their non-root `vscode` user, so both get a
-  # profile. install.sh picks `${user}@container` at runtime via `id -un`, so a
-  # new container user is one more `username = homeDir;` entry here.
-  containerUsers = {
-    root = "/root";
-    vscode = "/home/vscode";
-  };
-  containerConfigs = inputs.nixpkgs.lib.mapAttrs' (username: homeDirectory: {
-    name = "${username}@container";
-    value = mkHome {
-      system = "x86_64-linux";
-      inherit username homeDirectory;
-      hmProfile = "${username}@container";
-      extra = [ ];
-    };
-  }) containerUsers;
+  # install.sh links ~/repos/personal/nixconf to the mounted workspace, so the
+  # profile keeps the stable default NIXCONF path without impure eval.
+  containerExtra = [
+    {
+      modules.packages = {
+        basic = true;
+        nixTools = true;
+        ciSecurity = false;
+        nixPackaging = false;
+        lsp = false;
+        security = false;
+        devTools = false;
+        desktop = false;
+      };
+    }
+  ];
 in
 {
   flake-file.inputs.home-manager = {
@@ -348,6 +381,16 @@ in
       hmProfile = "alexis@server";
       extra = extras.sops ++ extras.bitwarden;
     };
-  }
-  // containerConfigs;
+    # DevPod/devcontainer profile. The Dockerfile creates alexyz before DevPod
+    # runs the dotfiles script, and DevPod maps its UID/GID to the host.
+    "alexyz@container" = mkHome {
+      system = "x86_64-linux";
+      username = "alexyz";
+      homeDirectory = "/home/alexyz";
+      hmProfile = "alexyz@container";
+      modules = containerModules;
+      enableModules = enableContainerModules;
+      extra = containerExtra;
+    };
+  };
 }

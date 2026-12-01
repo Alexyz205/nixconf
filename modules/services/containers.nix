@@ -13,6 +13,12 @@ let
   # its own CLI flags — keep this a bare path. Non-interactive bootstraps
   # auto-answer the prompts (see install.sh `confirm`).
   dotfilesScript = "scripts/install.sh";
+  # Point DevPod at the real podman binary, not the podman-docker shim. The shim
+  # reports itself as "docker", so DevPod skips its rootless-Podman handling and
+  # `--userns keep-id`; that remaps alexyz to a host subuid and chowns the local
+  # checkout. On non-Linux, keep the default docker binary.
+  devpodRuntime =
+    pkgs: if pkgs.stdenv.hostPlatform.isLinux then "${pkgs.podman}/bin/podman" else "docker";
   # Idempotent devpod setup script - re-applying the same values is a no-op,
   # but keeps stale context options (e.g. an old DOTFILES_SCRIPT) in sync.
   # Uses the store path directly: home-manager activation runs with a minimal
@@ -24,11 +30,14 @@ let
       "$devpod" context set-options \
         -o DOTFILES_URL='${dotfilesUrl}' \
         -o DOTFILES_SCRIPT='${dotfilesScript}' \
+        -o EXIT_AFTER_TIMEOUT='false' \
         -o SSH_CONFIG_PATH='~/.config/devpod/ssh_config' >/dev/null 2>&1 || true
       if ! "$devpod" provider list 2>/dev/null | grep -q docker; then
         "$devpod" provider add docker >/dev/null 2>&1 || true
       fi
       "$devpod" provider use docker >/dev/null 2>&1 || true
+      "$devpod" provider set-options docker \
+        -o DOCKER_PATH='${devpodRuntime pkgs}' >/dev/null 2>&1 || true
       # SSH by default: `devpod up` starts the workspace + configures ssh, but
       # never auto-opens a browser IDE (openvscode). Connect with `devpod ssh`.
       "$devpod" ide use none >/dev/null 2>&1 || true

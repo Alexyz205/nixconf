@@ -13,7 +13,6 @@ let
     "..." = "cd ../..";
     "...." = "cd ../../..";
     mkdir = "mkdir -pv";
-    f = "tv";
     p = "python";
     e = "exit";
     c = "clear";
@@ -305,9 +304,14 @@ let
           save = 100000;
           share = true;
         };
-        shellAliases = extraAliases // {
-          reload = "source ~/.zshrc";
-        };
+        shellAliases =
+          extraAliases
+          // lib.optionalAttrs (config.modules ? tv && config.modules.tv.enable) {
+            f = "tv";
+          }
+          // {
+            reload = "source ~/.zshrc";
+          };
         # devpod's ssh server inherits home-manager's __HM_*_SOURCED guards
         # from the agent env, which makes hm-session-vars.sh early-return and
         # leave PATH without the home-manager profile. Reset the guards in

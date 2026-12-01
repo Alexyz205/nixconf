@@ -1,0 +1,10 @@
+{
+  "name": "nixconf (alexyz)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "containerUser": "alexyz",
+  "remoteUser": "alexyz",
+  "updateRemoteUserUID": true
+}

@@ -7,6 +7,9 @@
 
 # devenv: ephemeral environment store (NOT the lockfile — commit devenv.lock)
 /.devenv/
+
+# DevPod/DevContainer feature build scratch space
+/.devcontainer/.devpod-internal/
 /.pre-commit-config.yaml
 
 # Script tmp files

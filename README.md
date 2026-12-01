@@ -89,10 +89,61 @@ starship, tmux, tools, aliases) from a standalone home-manager profile:
 ```
 
 It installs Nix via the official installer (downloaded to a temp file — never
-`curl | sh`), clones this repo, and activates the matching home-manager config
-(`<user>@container` for containers, `alexis@server` for servers). The container
-user is picked at runtime from `id -un` (`root@container` or
-`vscode@container`).
+`curl | sh`), uses the checkout it is run from (or clones the repo when run
+standalone), and activates the matching home-manager config (`alexyz@container`
+for containers, `alexis@server` for servers). Container mode is restricted to
+`alexyz`; the devcontainer Dockerfile creates that user before `install.sh` runs.
+
+### DevPod / devcontainer
+
+`.devcontainer/devcontainer.json` builds from the stock `ubuntu:24.04` image. A
+tiny `.devcontainer/Dockerfile` renames Ubuntu's `ubuntu` user to `alexyz`
+(keeping UID/GID 1000), installs the setup dependencies, configures
+passwordless sudo, and prepares `/nix` for a single-user install. DevPod then
+remaps `alexyz` to the host UID/GID.
+The `containers` module already sets DevPod's `DOTFILES_URL` to this repo and
+`DOTFILES_SCRIPT=scripts/install.sh`, so `devpod up` clones the dotfiles and runs
+the script as `alexyz` after setup. The script prefers the mounted
+`/workspaces/<repo>` checkout over the dotfiles clone, then links
+`~/repos/personal/nixconf` to it so `NIXCONF` stays stable and flake evaluation
+stays pure.
+
+DevPod clones that git URL, so `install.sh` and flake changes must be pushed
+before a fresh `devpod up`. Uncommitted changes only exist in the mounted
+workspace; to test them without pushing, run the mounted script manually in the
+running container:
+
+```bash
+devpod ssh . --command 'cd "$PWD" && ./scripts/install.sh container --yes'
+```
+
+The container profile is deliberately ultra-lean: zsh/starship/tmux, git/ssh,
+lazygit/lazyvim, devenv, and opencode. It does not install the global LSP, CI,
+security, or packaging groups; those belong in the project's `devenv.nix` or
+the editor.
+
+```bash
+du   # devpod up .
+ds   # devpod ssh .
+```
+
+DevPod still runs its mandatory `chown-workspace` on Linux. The `containers`
+module points DevPod's `DOCKER_PATH` at the real `podman` binary instead of the
+`podman-docker` shim; rootless Podman then maps `alexyz` back to your host UID,
+so the chown is harmless. If `DOCKER_PATH` is overridden back to `docker` on a
+rootless setup, the local checkout can appear owned by `100999:100099` after
+`devpod up`. Restore it with:
+
+```bash
+sudo chown -R "$(id -un):$(id -gn)" /path/to/nixconf
+```
+
+Or, when sudo is not available, let rootless container `root` map back to your
+host user:
+
+```bash
+docker run --rm -v "$PWD:/repo" ubuntu:24.04 chown -R 0:0 /repo
+```
 
 ## Hosts
 
@@ -106,13 +157,12 @@ user is picked at runtime from `id -un` (`root@container` or
 
 Standalone home-manager profiles (`flake.homeConfigurations`):
 
-| Config             | Username | Platform       | Notes                                |
-| ------------------ | -------- | -------------- | ------------------------------------ |
-| `alexis@macos`     | alexis   | aarch64-darwin | macOS profile                        |
-| `alexis@linux`     | alexis   | x86_64-linux   | Linux profile                        |
-| `alexis@server`    | alexis   | x86_64-linux   | Headless server (terminal-only)      |
-| `root@container`   | root     | x86_64-linux   | Container profile (root)             |
-| `vscode@container` | vscode   | x86_64-linux   | Devcontainer profile (non-root user) |
+| Config             | Username | Platform       | Notes                            |
+| ------------------ | -------- | -------------- | -------------------------------- |
+| `alexis@macos`     | alexis   | aarch64-darwin | macOS profile                    |
+| `alexis@linux`     | alexis   | x86_64-linux   | Linux profile                    |
+| `alexis@server`    | alexis   | x86_64-linux   | Headless server (terminal-only)  |
+| `alexyz@container` | alexyz   | x86_64-linux   | DevPod/devcontainer (ultra-lean) |
 
 The profile extras are layered (`modules/core/home-manager.nix`):
 `defaultExtra` is the base every interactive Linux profile starts from (sops,

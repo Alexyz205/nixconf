@@ -20,7 +20,9 @@ bindkey '^[[1;5D' backward-word
 # ===============================================
 # Television (Fuzzy Finder) shell integration
 # ===============================================
-eval "$(tv init zsh)" 2>/dev/null || true
+if (( $+commands[tv] )); then
+	eval "$(tv init zsh)" 2>/dev/null || true
+fi
 
 # Ctrl+T: guess the channel from the current prompt (channel_triggers config).
 # If the command line matches an autocompletable channel trigger, insert the

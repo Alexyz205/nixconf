@@ -3,11 +3,11 @@
 # install.sh — one installer for every nixconf target
 #
 # Commands:
-#   container (default)  Bootstrap inside a container / devpod: install Nix
-#                        (single-user, no systemd), clone the repo, activate
-#                        the container home-manager profile. `devpod up`
-#                        runs this so the container gets the full dotfiles
-#                        (zsh + starship + tmux + tools + aliases).
+#   container (default)  Bootstrap inside a container / devpod as alexyz:
+#                        install Nix (single-user, no systemd), use the
+#                        mounted repo, activate the ultra-lean alexyz@container
+#                        profile. DevPod's dotfiles support runs this after
+#                        setup (DOTFILES_URL/DOTFILES_SCRIPT context options).
 #   server               Bootstrap a new server / image: install Nix
 #                        (multi-user daemon), clone the repo, activate the
 #                        server home-manager profile.
@@ -17,7 +17,35 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-readonly INSTALL_DIR="${NIXCONF:-$HOME/repos/personal/nixconf}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(dirname -- "$SCRIPT_DIR")"
+readonly SCRIPT_DIR REPO_ROOT
+
+# DevPod's dotfiles support clones this repo to $HOME/dotfiles and runs the
+# script from there. Prefer the mounted workspace so home-manager points at the
+# checkout the user is actually editing.
+find_workspace_repo() {
+  local candidate
+  for candidate in /workspaces/*; do
+    if [[ -f "$candidate/flake.nix" && -d "$candidate/.git" ]]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+if [[ -n ${NIXCONF:-} ]]; then
+  INSTALL_DIR="$NIXCONF"
+elif [[ $REPO_ROOT == "$HOME/dotfiles" ]] && WORKSPACE_REPO="$(find_workspace_repo)"; then
+  INSTALL_DIR="$WORKSPACE_REPO"
+elif [[ -f "$REPO_ROOT/flake.nix" ]]; then
+  # Running from a checkout (local clone or the devpod-mounted workspace).
+  INSTALL_DIR="$REPO_ROOT"
+else
+  INSTALL_DIR="$HOME/repos/personal/nixconf"
+fi
+readonly INSTALL_DIR
 readonly REPO_URL="https://github.com/Alexyz205/nixconf.git"
 
 INSTALL_NIX=1
@@ -30,9 +58,10 @@ usage() {
 Usage: install.sh [command] [options]
 
 Commands:
-  container (default)  Bootstrap inside a container / devpod: single-user Nix,
-                       clone repo, activate the container home-manager profile
-                       (full dotfiles: zsh, starship, tmux, tools, aliases).
+  container (default)  Bootstrap inside a container / devpod as alexyz:
+                       single-user Nix, use the mounted repo, activate the
+                       alexyz@container profile (zsh, starship, tmux,
+                       lazygit/lazyvim, devenv, opencode).
   server               Bootstrap a new server/image: multi-user Nix (daemon),
                        clone repo, activate the server home-manager profile.
   -h, --help           Show this help message
@@ -125,6 +154,8 @@ ensure_nix() {
   fi
 
   if [[ $mode == "single" ]]; then
+    export USER="${USER:-$(id -un)}"
+    export LOGNAME="${LOGNAME:-$USER}"
     # Running as root in a container: the installer wants `sudo` (absent) to
     # create /nix, and Nix hardcodes `build-users-group = nixbld` when run as
     # root (no such group in the image). Pre-create /nix and pin an empty
@@ -140,9 +171,28 @@ ensure_nix() {
         mkdir -p /etc/nix
         printf 'build-users-group =\n' >/etc/nix/nix.conf
       fi
+    else
+      # Single-user /nix must belong to the invoking user. The devcontainer
+      # Dockerfile already creates it; this keeps the script usable standalone.
+      if [[ ! -d /nix ]]; then
+        log "Pre-creating /nix owned by $USER..."
+        if command -v sudo >/dev/null 2>&1; then
+          sudo install -d -m 0755 -o "$(id -u)" -g "$(id -g)" /nix
+        else
+          err "/nix is missing and sudo is not available to create it."
+          exit 3
+        fi
+      fi
+      if [[ ! -w /nix ]]; then
+        err "/nix exists but is not writable by $USER."
+        err "Fix ownership (e.g. sudo chown -R $(id -u):$(id -g) /nix) or recreate the container."
+        exit 3
+      fi
     fi
     log "Running installer (single-user, no daemon — container mode)..."
-    if ! sh "$tmp" --no-daemon; then
+    # Flakes are the only channel this repo needs; skip the installer's
+    # nixpkgs channel add/update to keep devcontainer creation fast.
+    if ! NIX_INSTALLER_NO_CHANNEL_ADD=1 sh "$tmp" --no-daemon; then
       err "Nix installer failed."
       exit 1
     fi
@@ -187,12 +237,37 @@ ensure_flakes() {
 
 clone_repo() {
   if [[ -d "$INSTALL_DIR/.git" ]]; then
-    log "Repo already cloned at $INSTALL_DIR"
+    log "Repo already present at $INSTALL_DIR"
     return 0
   fi
   log "Cloning $REPO_URL -> $INSTALL_DIR"
   mkdir -p "$(dirname "$INSTALL_DIR")"
   git clone "$REPO_URL" "$INSTALL_DIR"
+}
+
+# Keep the profile's stable NIXCONF path pointing at the checkout in use. In
+# devpod that is the mounted workspace, so home-manager never needs an impure
+# env read and the flake outputs stay cacheable.
+link_repo() {
+  local link="$HOME/repos/personal/nixconf"
+  if [[ $INSTALL_DIR == "$link" ]]; then
+    return 0
+  fi
+  mkdir -p "$(dirname "$link")"
+  if [[ -e $link && ! -L $link ]]; then
+    warn "$link exists and is not a symlink; leaving it untouched."
+    return 0
+  fi
+  ln -sfn "$INSTALL_DIR" "$link"
+  log "Linked $link -> $INSTALL_DIR"
+}
+
+allow_devenv() {
+  local devenv="$HOME/.nix-profile/bin/devenv"
+  [[ -x $devenv && -f "$INSTALL_DIR/devenv.nix" ]] || return 0
+  log "Trusting the devenv workspace..."
+  (cd "$INSTALL_DIR" && "$devenv" allow >/dev/null 2>&1) ||
+    warn "devenv allow failed; run it manually in $INSTALL_DIR."
 }
 
 activate_home() {
@@ -231,8 +306,8 @@ set_login_shell() {
     warn "zsh not found in the home-manager profile; keeping the default shell."
     return 0
   }
-  # Root needs no sudo; the non-root `vscode` user (devcontainer base images)
-  # has passwordless sudo for the privileged bits (symlink, /etc/shells, chsh).
+  # alexyz gets passwordless sudo from the devcontainer Dockerfile for the
+  # privileged bits (symlink, /etc/shells, chsh).
   local sudo=""
   [[ "$(id -u)" == "0" ]] || sudo="sudo"
   local zsh_path=/usr/local/bin/zsh
@@ -262,13 +337,18 @@ set_login_shell() {
 
 cmd_container() {
   check_deps
-  # The flake ships `${user}@container` profiles for root and the non-root
-  # `vscode` user devcontainer base images run as — pick whichever we are.
-  HM_CONFIG="$(id -un)@container"
+  if [[ "$(id -un)" != "alexyz" ]]; then
+    err "Container mode only supports the alexyz dev user (running as $(id -un))."
+    err "Use the repo devcontainer; its Dockerfile creates alexyz before DevPod runs the dotfiles script."
+    exit 1
+  fi
+  HM_CONFIG="alexyz@container"
   ensure_nix single
   ensure_flakes
   clone_repo
+  link_repo
   activate_home
+  allow_devenv
   set_login_shell
 
   cat <<EOF
@@ -276,16 +356,18 @@ cmd_container() {
 Container bootstrap complete.
 
 What was set up:
+  - User:         alexyz (DevPod remaps UID/GID to the host)
   - Nix:          single-user (no daemon — containers have no systemd)
   - Flakes:       enabled in $HOME/.config/nix/nix.conf
   - Repo:         $INSTALL_DIR
-  - Home-manager: $HM_CONFIG (zsh + starship + tmux + tools + aliases)
+  - Home-manager: $HM_CONFIG (zsh + starship + tmux + lazygit/lazyvim +
+                  devenv + opencode)
   - Login shell:  zsh (devpod now drops you straight into it)
 
 Next steps:
   1. Re-run 'devpod up' (or 'devpod ssh') to start the container shell as zsh.
-  2. Project-specific tooling (LSPs, languages) comes from the repo's devenv.nix,
-     not from home-manager.
+  2. Project-specific tooling (LSPs, languages, CI checks) comes from the
+     repo's devenv.nix, not from the ultra-lean container profile.
 EOF
 }
 
