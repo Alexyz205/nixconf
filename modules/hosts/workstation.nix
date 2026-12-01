@@ -285,10 +285,6 @@ let
               };
               # RTX 5070: enable btop's CUDA GPU-usage support.
               btop.cudaSupport = true;
-              opencode.mcp = {
-                blender.enable = true;
-                freecad.enable = true;
-              };
               niri = {
                 wallpaper = config.stylix.image;
                 settings = {

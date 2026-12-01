@@ -83,8 +83,8 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
     mv "$out/blender.svg" "$out/share/icons/hicolor/scalable/apps/blender.svg"
     rm -f "$out/blender-symbolic.svg"
 
-    # A tiny shim so makeWrapper (called by the module to add the extensions
-    # and MCP paths) wraps a regular file instead of the 174 MB binary.
+    # A tiny shim so makeWrapper (called by the module to set
+    # LD_LIBRARY_PATH) wraps a regular file instead of the 174 MB binary.
     printf '#!/bin/sh\nexec "%s/blender" "$@"\n' "$out" >"$out/bin/blender"
     chmod +x "$out/bin/blender"
     runHook postInstall

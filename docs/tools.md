@@ -179,16 +179,16 @@ is personal.
 
 ## Containers, infrastructure and AI
 
-| Tool                  | Purpose                                                                |
-| --------------------- | ---------------------------------------------------------------------- |
-| `podman`              | Rootless container runtime, docker-compatible socket                   |
-| `docker`              | Podman's docker-compatible CLI wrapper                                 |
-| `lazydocker` (`ld`)   | TUI for containers, logs, stats, pruning                               |
-| `devpod` (`ds`, `du`) | Devcontainer workspaces over SSH                                       |
-| `devenv`              | Per-repo declarative dev environments; auto-activates on `cd`          |
-| `uv`                  | Fast Python installer/resolver (with OpenCode MCP / personal profiles) |
-| `opencode`            | AI coding agent; config in `config/opencode`, MCP servers              |
-| `nvim` (LazyVim)      | Editor with the LSP/formatter set above, yazi.nvim, opencode.nvim      |
+| Tool                  | Purpose                                                           |
+| --------------------- | ----------------------------------------------------------------- |
+| `podman`              | Rootless container runtime, docker-compatible socket              |
+| `docker`              | Podman's docker-compatible CLI wrapper                            |
+| `lazydocker` (`ld`)   | TUI for containers, logs, stats, pruning                          |
+| `devpod` (`ds`, `du`) | Devcontainer workspaces over SSH                                  |
+| `devenv`              | Per-repo declarative dev environments; auto-activates on `cd`     |
+| `uv`                  | Fast Python installer/resolver (personal profiles)                |
+| `opencode`            | AI coding agent; config in `config/opencode`, MCP servers         |
+| `nvim` (LazyVim)      | Editor with the LSP/formatter set above, yazi.nvim, opencode.nvim |
 
 Rootless podman loads `storage.rootless.conf.d/10-nixos-rootless.conf` with
 `overlay.ignore_chown_errors = "true"`. Layers carrying UIDs/GIDs that no
@@ -291,6 +291,6 @@ allowlist is deliberate and documented here.
 The apps, gaming and creative modules install Chromium, Claude, Discord, Steam/Heroic, Prism,
 Moonlight (moonshine), Thunderbird, YouTube Music, GitLab tooling, imv,
 ArtCraft (Photo/Light/PDF/Film/Word/Grid/Cad/Deck/SoundCraft), Blender and
-FreeCAD. They are enabled by the `desktop` tier and the `personalExtra`
-profiles; see their modules for details. `vlc` is Linux-only; macOS gets a
-smaller subset.
+FreeCAD (stock, no add-ons). They are enabled by the `desktop` tier and the
+`personalExtra` profiles; see their modules for details. `vlc` is Linux-only;
+macOS gets a smaller subset.

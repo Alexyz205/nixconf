@@ -66,8 +66,7 @@ run destructive/remote-changing commands without asking.
 
 - `nvim` (LazyVim, alias `v`) with the configured LSPs/formatters.
 - `opencode` (OpenCode), its agents/skills/plugins, and MCP servers:
-  `context7`, `gh_grep`, `blender`, `freecad` (the latter two only where the
-  apps are enabled).
+  `context7`, `gh_grep`.
 - `opencode` formatters run `nixfmt`, `shfmt`, `ruff`, `clang-format`, etc.
   after edits when available.
 
@@ -75,8 +74,8 @@ run destructive/remote-changing commands without asking.
 
 - `photocraft`, `lightcraft`, `pdfcraft`, `filmcraft`, `wordcraft`,
   `gridcraft`, `cadcraft`, `deckcraft`, `soundcraft`.
-- `blender` (3D-print extensions + MCP) and `freecad` (3D-print addons + MCP).
-- Load the `artcraft`, `blender`, or `freecad` skill for detailed workflows.
+- `blender` (stock) and `freecad` (stock, Blender-style view navigation).
+- Load the `artcraft` skill for detailed workflows.
 
 ## Rules
 
