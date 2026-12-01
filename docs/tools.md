@@ -179,16 +179,16 @@ is personal.
 
 ## Containers, infrastructure and AI
 
-| Tool                  | Purpose                                                           |
-| --------------------- | ----------------------------------------------------------------- |
-| `podman`              | Rootless container runtime, docker-compatible socket              |
-| `docker`              | Podman's docker-compatible CLI wrapper                            |
-| `lazydocker` (`ld`)   | TUI for containers, logs, stats, pruning                          |
-| `devpod` (`ds`, `du`) | Devcontainer workspaces over SSH                                  |
-| `devenv`              | Per-repo declarative dev environments; auto-activates on `cd`     |
-| `uv`                  | Fast Python installer/resolver (personal profiles)                |
-| `opencode`            | AI coding agent; config in `config/opencode`, MCP servers         |
-| `nvim` (LazyVim)      | Editor with the LSP/formatter set above, yazi.nvim, opencode.nvim |
+| Tool                         | Purpose                                                           |
+| ---------------------------- | ----------------------------------------------------------------- |
+| `podman`                     | Rootless container runtime, docker-compatible socket              |
+| `docker`                     | Podman's docker-compatible CLI wrapper                            |
+| `lazydocker` (`ld`)          | TUI for containers, logs, stats, pruning                          |
+| `devpod` (`ds`, `du`, `dun`) | Devcontainer workspaces over SSH (`dun` skips the bootstrap)      |
+| `devenv`                     | Per-repo declarative dev environments; auto-activates on `cd`     |
+| `uv`                         | Fast Python installer/resolver (personal profiles)                |
+| `opencode`                   | AI coding agent; config in `config/opencode`, MCP servers         |
+| `nvim` (LazyVim)             | Editor with the LSP/formatter set above, yazi.nvim, opencode.nvim |
 
 Rootless podman loads `storage.rootless.conf.d/10-nixos-rootless.conf` with
 `overlay.ignore_chown_errors = "true"`. Layers carrying UIDs/GIDs that no

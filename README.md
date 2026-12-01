@@ -125,7 +125,14 @@ the editor.
 ```bash
 du   # devpod up .
 ds   # devpod ssh .
+dun  # devpod up . without the dotfiles bootstrap (install.sh --skip)
 ```
+
+DevPod executes the dotfiles script without arguments
+(`exec.Command("./scripts/install.sh")`), so the switch is passed as an env var:
+`devpod up . --dotfiles-script-env NIXCONF_SKIP=1`. `install.sh --skip` does the
+same thing for direct runs (stop after dependency checks: no Nix, no
+home-manager, no chsh).
 
 DevPod still runs its mandatory `chown-workspace` on Linux. The `containers`
 module points DevPod's `DOCKER_PATH` at the real `podman` binary instead of the

@@ -337,6 +337,17 @@ let
         devTools = false;
         desktop = false;
       };
+      # The container has no systemd user agent. Keep the SSH_AUTH_SOCK that
+      # DevPod forwards from the host instead of overriding it with the
+      # home-manager ssh-agent socket path.
+      services.ssh-agent.enable = inputs.nixpkgs.lib.mkForce false;
+      # Private keys are not mounted into the container; the forwarded agent
+      # supplies them. Drop the host-only identity files and let OpenSSH use
+      # the agent's keys.
+      programs.ssh.settings."*" = {
+        IdentitiesOnly = inputs.nixpkgs.lib.mkForce "no";
+        IdentityFile = inputs.nixpkgs.lib.mkForce [ ];
+      };
     }
   ];
 in

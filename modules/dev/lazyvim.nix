@@ -23,6 +23,7 @@ let
         # packages, tmux, git and lazygit modules; skip LazyVim's own copies.
         installCoreDependencies = false;
         extras = {
+          coding.blink.enable = true;
           util.octo.enable = true;
           editor.snacks-picker.enable = true;
           lang = {
@@ -74,6 +75,7 @@ let
             { "nickjvandyke/opencode.nvim", dir = "${pkgs.vimPlugins.opencode-nvim}", dev = true, pin = true },
             { "mikavilpas/yazi.nvim", dir = "${pkgs.vimPlugins.yazi-nvim}", dev = true, pin = true },
             { "christoomey/vim-tmux-navigator", dir = "${pkgs.vimPlugins.vim-tmux-navigator}", dev = true, pin = true },
+            { "rafamadriz/friendly-snippets", dir = "${pkgs.vimPlugins.friendly-snippets}", dev = true, pin = true },
           }
         '';
       };

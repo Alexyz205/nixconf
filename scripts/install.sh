@@ -12,6 +12,9 @@
 #                        (multi-user daemon), clone the repo, activate the
 #                        server home-manager profile.
 #
+#   -s, --skip           Container mode: stop after dependency checks. DevPod
+#                        passes it as NIXCONF_SKIP=1 (it cannot pass argv).
+#
 # Usage:  ./scripts/install.sh [command] [options]
 # =========================================================
 set -euo pipefail
@@ -50,8 +53,16 @@ readonly REPO_URL="https://github.com/Alexyz205/nixconf.git"
 
 INSTALL_NIX=1
 ASSUME_YES=0
+SKIP=0
 COMMAND="container"
 HM_CONFIG=""
+
+# DevPod runs the dotfiles script without argv (exec.Command in
+# cmd/agent/workspace/install_dotfiles.go), so `devpod up
+# --dotfiles-script-env NIXCONF_SKIP=1` is the only way to pass the switch.
+case "${NIXCONF_SKIP:-}" in
+1 | all | true | yes) SKIP=1 ;;
+esac
 
 usage() {
   cat <<EOF
@@ -69,6 +80,10 @@ Commands:
 Options:
   -y, --yes            Assume yes to all prompts
   -n, --no-nix         Skip the Nix installer (Nix already present)
+  -s, --skip           Container mode: stop after dependency checks (no Nix,
+                       no home-manager, no shell change). Same as
+                       NIXCONF_SKIP=1, which DevPod can pass with
+                       devpod up . --dotfiles-script-env NIXCONF_SKIP=1.
 
 Exit codes: 0=success 1=error 2=usage 3=dependencies
 EOF
@@ -337,6 +352,10 @@ set_login_shell() {
 
 cmd_container() {
   check_deps
+  if [[ $SKIP == "1" ]]; then
+    log "Skipping container bootstrap (--skip / NIXCONF_SKIP): Nix, home-manager and the login shell are untouched."
+    return 0
+  fi
   if [[ "$(id -un)" != "alexyz" ]]; then
     err "Container mode only supports the alexyz dev user (running as $(id -un))."
     err "Use the repo devcontainer; its Dockerfile creates alexyz before DevPod runs the dotfiles script."
@@ -411,6 +430,7 @@ main() {
     case "$1" in
     -y | --yes) ASSUME_YES=1 ;;
     -n | --no-nix) INSTALL_NIX=0 ;;
+    -s | --skip) SKIP=1 ;;
     -h | --help)
       usage
       exit 0

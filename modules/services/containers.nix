@@ -7,6 +7,9 @@ let
     dru = "docker run -it --rm -v $NIXCONF:/root/nixconf ubuntu bash";
     ds = "devpod ssh";
     du = "devpod up .";
+    # No dotfiles bootstrap: DevPod execs the script without argv, so the
+    # switch travels as an env var (install.sh reads NIXCONF_SKIP).
+    dun = "devpod up . --dotfiles-script-env NIXCONF_SKIP=1";
   };
   dotfilesUrl = "https://github.com/Alexyz205/nixconf.git";
   # devpod runs the script with `exec.Command`, so args would be re-parsed as
