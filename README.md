@@ -47,7 +47,7 @@ modules/
 ├── creative/           # blender, freecad, artcraft (PhotoCraft/LightCraft/...)
 ├── dev/                # git, lazygit, lazyvim, opencode, devenv, packages
 ├── shell/              # shell, starship, tmux, zoxide, eza, bat, diskusage, btop, yazi, ghostty, tv
-└── darwin/             # system, defaults, security, homebrew, fonts, wallpaper
+└── darwin/             # system, defaults, security, homebrew, fonts
 config/                 # Dotfiles & static assets referenced from feature modules
 scripts/                # install.sh, test-all.sh, build-iso.sh
 secrets/                # sops-encrypted secrets

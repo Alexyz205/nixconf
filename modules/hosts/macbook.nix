@@ -83,7 +83,6 @@ in
     ++ (with config.nixconf.modules.darwin; [
       system
       defaults
-      wallpaper
       security
       homebrew
       fonts
@@ -94,7 +93,6 @@ in
         modules = {
           darwin.system.enable = true;
           darwin.defaults.enable = true;
-          darwin.wallpaper.enable = true;
           darwin.security.enable = true;
           darwin.homebrew.enable = true;
           darwin.fonts.enable = true;

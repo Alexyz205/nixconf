@@ -1,7 +1,12 @@
 # Theme
 
-The whole system is themed from one palette, `config/theme/default.nix`, and
-one wallpaper catalog, `config/theme/wallpapers.nix`.
+The NixOS hosts and home-manager profiles are themed from one palette,
+`config/theme/default.nix`, and one wallpaper catalog,
+`config/theme/wallpapers.nix`.
+
+nix-darwin hosts are not themed. There is no darwin theme module and no
+wallpaper management; macOS appearance is left to `modules/darwin/defaults.nix`
+(Dark mode), and wallpapers are set manually in System Settings.
 
 ## Layout
 
@@ -15,12 +20,15 @@ one wallpaper catalog, `config/theme/wallpapers.nix`.
 | `config/theme/catppuccin-mocha.nix` | Previous Catppuccin Mocha palette, kept as a drop-in fallback.                        |
 | `config/theme/recolor.nix`          | Rewrites Catppuccin hex values in upstream assets to the active palette.              |
 
-Every palette exposes the same API:
+The active palette (`vice`) exposes:
 
 - semantic names: `bg`, `fg`, `accentPink`, `accentMint`, ...
 - Catppuccin-compatible aliases: `base`, `text`, `mauve`, `surface0`, ...
 - `raw` (bare hex), `base16` (stylix), `ansi` (terminals)
 - `name`, `slug`, `polarity`, `gradient`, `gradients`
+
+The `catppuccin-mocha` fallback keeps only the Catppuccin-compatible aliases
+(no semantic names or `gradients`); that is enough for the modules and stylix.
 
 ## GTA gradients
 
@@ -36,7 +44,7 @@ sampled from those ramps: kept close to the brand colors, but adjusted so text
 and diffs stay readable on the dark surfaces. Surfaces and text use a dark
 indigo ramp because both gradients are bright accent ramps.
 
-## Wallpapers
+## Wallpapers (NixOS)
 
 `config/theme/wallpapers.nix` is the list; keys are stable names. The
 `wallpaper` module picks two of them:
