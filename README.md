@@ -157,13 +157,15 @@ docker run --rm -v "$PWD:/repo" ubuntu:24.04 chown -R 0:0 /repo
 
 ## Hosts
 
-| Host              | Platform       | Type    | Key Features                                                                                 |
-| ----------------- | -------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `macbook`         | aarch64-darwin | Laptop  | nix-darwin, Homebrew, Ghostty                                                                |
-| `workstation`     | x86_64-linux   | Desktop | Niri WM, Vice City theme (stylix), greetd, pipewire, YubiKey LUKS + sudo, Nextcloud (davfs2) |
-| `headless-worker` | x86_64-linux   | Server  | systemd-networkd, btrfs disko, SSH via YubiKey key, weekly GC                                |
-| `proxmox-vm`      | x86_64-linux   | VM      | cloud-init, Proxmox image, qemu-guest, minimal                                               |
-| `installer-iso`   | x86_64-linux   | USB ISO | Guided installer script with YubiKey auth                                                    |
+| Host                 | Platform       | Type    | Key Features                                                                                 |
+| -------------------- | -------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `macbook`            | aarch64-darwin | Laptop  | nix-darwin, Homebrew, Ghostty                                                                |
+| `workstation`        | x86_64-linux   | Desktop | Niri WM, Vice City theme (stylix), greetd, pipewire, YubiKey LUKS + sudo, Nextcloud (davfs2) |
+| `headless-worker`    | x86_64-linux   | Server  | systemd-networkd, btrfs disko, SSH via YubiKey key, weekly GC                                |
+| `backup-nas`         | x86_64-linux   | NAS     | Production WTR layout: ZFS/NFSv4/SFTP, restic snapshots, NUT                                 |
+| `backup-nas-minimal` | x86_64-linux   | NAS     | Active test NAS (`192.168.1.113`), key-only root, no desktop tier                            |
+| `proxmox-vm`         | x86_64-linux   | VM      | cloud-init, Proxmox image, qemu-guest, minimal                                               |
+| `installer-iso`      | x86_64-linux   | USB ISO | Guided installer script with YubiKey auth                                                    |
 
 Standalone home-manager profiles (`flake.homeConfigurations`):
 
@@ -176,9 +178,10 @@ Standalone home-manager profiles (`flake.homeConfigurations`):
 
 The profile extras are layered (`modules/core/home-manager.nix`):
 `defaultExtra` is the base every interactive Linux profile starts from (sops,
-yubikey, ghostty, containers plus youtube-music, chromium, rdp, artcraft and
-vlc); `personalExtra` builds on it with claude, thunderbird, Nextcloud and the
-Blender/FreeCAD 3D stack. macOS gets a cross-platform subset (`macosExtra`)
+yubikey, ghostty, containers plus youtube-music, chromium, rdp, artcraft, and
+the desktop package group that adds vlc on Linux); `personalExtra` builds on it
+with claude, thunderbird, Nextcloud and the Blender/FreeCAD 3D stack. macOS gets
+a cross-platform subset (`macosExtra`)
 since artcraft/youtube-music are Linux-only. `imv` (yazi's image opener) is a
 default on every graphical Linux profile; its nixpkgs wrapper picks the Wayland
 or X11 backend at launch. The container profile keeps yazi but disables imv and
@@ -385,8 +388,9 @@ enrollment, verification, and recovery procedure is in
 ## CI and binary cache
 
 GitHub Actions runs `nix flake check` (including the `format` and `server-boot`
-checks), cross-evaluates the macOS host, reports stale nixpkgs inputs, and opens
-a weekly `flake.lock` update PR. Cachix caches CI builds; setup is in
+checks), cross-evaluates the macOS host, reports stale nixpkgs inputs, and
+caches builds with Cachix. Flake updates are manual: run `nu` (`nix flake update
+$NIXCONF`), review the diff, and push. Setup and release details are in
 [docs/ci.md](docs/ci.md).
 
 ## Dev environment (devenv)
