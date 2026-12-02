@@ -2,8 +2,8 @@
 
 `modules/services/backup.nix` wires a daily `restic` backup with pruning. It is
 **off by default** because the repository URL is environment-specific (NAS,
-S3/B2, SFTP). Once a destination exists, enabling it on a host is two settings
-plus one secret.
+S3/B2, SFTP). Once a destination exists, enabling it on a host is two settings;
+the feature declares its own sops secrets.
 
 The production target is the `backup-nas` host added by
 `modules/hosts/backup-nas.nix` (192.168.1.113, SFTP-only `backup` user). The
@@ -43,16 +43,18 @@ the recipient list changes.
 In `modules/hosts/headless-worker.nix` (or the workstation):
 
 ```nix
-sops.secrets.RESTIC_PASSWORD = {
-  sopsFile = ../../secrets/secrets.yaml;
-};
-
 modules.backup = {
   enable = true;
   repository = "sftp:backup-nas:/srv/restic/headless-worker";
   # defaults: /etc /home /var/lib, daily, keep 7 daily / 4 weekly / 6 monthly
 };
 ```
+
+The module declares both `sops.secrets.RESTIC_PASSWORD` and
+`sops.secrets.RESTIC_SSH_KEY` from `modules.backup.sopsFile` (default
+`secrets/secrets.yaml`), so hosts no longer repeat them. Override
+`modules.backup.sopsFile` only when a host keeps its backups in its own sops
+file.
 
 `repository` also accepts `s3:https://s3.eu-central-003.backblazeb2.com/<bucket>`,
 `rest:https://...`, or `rclone:<remote>:<path>`. `passwordFile` defaults to

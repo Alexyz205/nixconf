@@ -151,6 +151,6 @@ Hosts with more than one interactive account list them here so every feature
 module wires the same configuration for each.
 
 After adding a recipient or editing from a machine other than the YubiKey host,
-re-key with `sops updatekeys secrets/secrets.yaml`. The former split
-`env.yaml` is merged by `scripts/migrate-secrets-single-file.sh` (idempotent,
-`--dry-run` supported).
+re-key with `sops updatekeys secrets/secrets.yaml`. The former split `env.yaml`
+has already been merged into `secrets/secrets.yaml`; new secrets belong in the
+same file.

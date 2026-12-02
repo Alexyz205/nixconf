@@ -1,8 +1,8 @@
 # Theme
 
-The NixOS hosts and home-manager profiles are themed from one palette,
-`config/theme/default.nix`, and one wallpaper catalog,
-`config/theme/wallpapers.nix`.
+The NixOS hosts and home-manager profiles use **one palette**: Vice City
+(`config/theme/vice.nix`), selected by `config/theme/default.nix`. There is no
+alternate theme or fallback palette.
 
 nix-darwin hosts are not themed. There is no darwin theme module and no
 wallpaper management; macOS appearance is left to `modules/darwin/defaults.nix`
@@ -10,25 +10,26 @@ wallpaper management; macOS appearance is left to `modules/darwin/defaults.nix`
 
 ## Layout
 
-| File                                | Purpose                                                                               |
-| ----------------------------------- | ------------------------------------------------------------------------------------- |
-| `config/theme/default.nix`          | Active theme selector; re-exports the palette, wallpaper catalog, and recolor helper. |
-| `config/theme/vice.nix`             | Vice City dark palette built from the GTA 6 logo gradient.                            |
-| `config/theme/gta-gradients.nix`    | Exact Grabient samplings of the GTA 6 logo gradient + Violet to pink sunset.          |
-| `config/theme/wallpapers.nix`       | Ultrawide (5120x2160) GTA VI wallpaper catalog.                                       |
-| `config/theme/wallpapers/`          | The wallpaper JPEGs.                                                                  |
-| `config/theme/catppuccin-mocha.nix` | Previous Catppuccin Mocha palette, kept as a drop-in fallback.                        |
-| `config/theme/recolor.nix`          | Rewrites Catppuccin hex values in upstream assets to the active palette.              |
+| File                             | Purpose                                                       |
+| -------------------------------- | ------------------------------------------------------------- |
+| `config/theme/default.nix`       | Active palette + wallpaper catalog re-export.                 |
+| `config/theme/vice.nix`          | Vice City dark palette built from the GTA 6 logo gradient.    |
+| `config/theme/gta-gradients.nix` | Exact Grabient samplings of the GTA 6 logo gradient + sunset. |
+| `config/theme/wallpapers.nix`    | Ultrawide (5120x2160) GTA VI wallpaper catalog.               |
+| `config/theme/wallpapers/`       | The wallpaper JPEGs.                                          |
 
-The active palette (`vice`) exposes:
+The palette exposes:
 
 - semantic names: `bg`, `fg`, `accentPink`, `accentMint`, ...
-- Catppuccin-compatible aliases: `base`, `text`, `mauve`, `surface0`, ...
-- `raw` (bare hex), `base16` (stylix), `ansi` (terminals)
+- compatibility aliases used by existing modules: `base`, `text`, `mauve`, ...
+- `raw` (bare hex), `base16` (Stylix), `ansi` (terminals)
 - `name`, `slug`, `polarity`, `gradient`, `gradients`
 
-The `catppuccin-mocha` fallback keeps only the Catppuccin-compatible aliases
-(no semantic names or `gradients`); that is enough for the modules and stylix.
+The shell and desktop apps (Starship, bat, btop, Ghostty, tmux, yazi, lazygit,
+Noctalia, Chromium, niri, eza, delta, hyprlock) use the Vice City palette
+directly. Stylix's automatic targets are enabled for every supported app, so
+apps without a hand-written module follow the same palette. Catppuccin and all
+other themes are removed.
 
 ## GTA gradients
 
@@ -71,27 +72,18 @@ nix eval --impure --raw --expr 'let t = import ./config/theme/default.nix; in bu
 ## Chromium
 
 Chromium cannot use the artwork through enterprise policy. The module sets
-`BrowserThemeColor` so Chromium generates a native theme from the palette base
-color, and enables `NTPCustomBackgroundEnabled`; pick any file under
-`~/Pictures/Wallpapers/` (or `desktop.jpg`) in Customize Chrome.
+`BrowserThemeColor` from the Vice City palette, and enables
+`NTPCustomBackgroundEnabled`; pick any file under `~/Pictures/Wallpapers/` (or
+`desktop.jpg`) in Customize Chrome.
 
 ## Derived assets
 
-These files keep a static copy of the palette (they are dotfiles, not generated
+A few files keep a static copy of the palette (they are dotfiles, not generated
 at build time):
 
-- `config/lazyvim/plugins/colorscheme.lua` (Catppuccin.nvim `color_overrides`)
+- `config/lazyvim/lua/vice.lua` (base16 colors for `mini.base16`)
 - `config/television/themes/vice.toml`
 - `config/opencode/themes/vice.json`
 
-Update them when `config/theme/vice.nix` changes. Bat, Blender, FreeCAD, and
-Thunderbird assets are recolored at build time from upstream Catppuccin
-releases, so they never need hand-editing.
-
-## Adding a theme
-
-1. Create `config/theme/<name>.nix` following the API above (semantic names plus
-   the 26 Catppuccin-compatible aliases).
-2. Point `config/theme/default.nix` at it.
-3. If the palette is not Catppuccin-derived, skip `mkRecolor` consumers or
-   replace them with native themes.
+The bat theme is generated at build time from Stylix's base16 template with the
+Vice City colors, so it follows `config/theme/vice.nix` automatically.

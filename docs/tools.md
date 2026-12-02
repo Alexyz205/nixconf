@@ -275,16 +275,13 @@ devenv tasks run test:all
 
 ## Security note
 
-The repository tracks `config/ssh/id_ed25519_sk_rk_alexis-perso`: an OpenSSH
-FIDO2 **resident-key handle**, not an extractable private key. The private key
-stays on the YubiKey, but the handle is still required at `~/.ssh/` to use the
-resident credential. Gitleaks and Trivy both classify the file as a private key,
-so `.gitleaks.toml` allowlists it and `repo:security` skips it with
-`--skip-files`.
-
-If you ever want to stop tracking it, move the handle out of the repo, provision
-it per machine (or through sops), and remove the allowlist/skip. Until then the
-allowlist is deliberate and documented here.
+The repository tracks only public key material (`config/ssh/*.pub`). The
+OpenSSH FIDO2 **resident-key handle** (`config/ssh/id_ed25519_sk_rk_alexis-perso`,
+without the `.pub` suffix) is gitignored and provisioned per machine; the
+private key never leaves the YubiKey. Gitleaks and Trivy would classify that
+handle as a private key, so `.gitleaks.toml` allowlists the filename string
+referenced from `yubikey.nix` and `repo:security` skips it with `--skip-files`.
+The allowlist is deliberate even though the handle is not committed.
 
 ## Desktop applications (not dev tools)
 

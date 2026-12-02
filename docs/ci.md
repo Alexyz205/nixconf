@@ -17,18 +17,18 @@
    evaluation is enough to catch option errors).
 3. `flake-checker` — advisory report for stale or unsupported nixpkgs inputs.
 
-`.github/workflows/update.yml` runs every Monday at 04:00 UTC and opens a PR
-with `nix flake update` (via `DeterminateSystems/update-flake-lock`). Review the
-diff and let CI run before merging.
+Third-party actions are pinned to immutable commit SHAs (the release tag stays
+in a trailing comment), and `.github/dependabot.yml` opens a weekly grouped PR
+to bump them.
 
-The job needs a fine-grained PAT stored as the `GH_TOKEN_FOR_UPDATES` repository
-secret (Contents and Pull requests: read and write). Using a PAT instead of the
-default `GITHUB_TOKEN` is required so the bot can open the PR even when
-"Allow GitHub Actions to create and approve pull requests" is disabled, and so
-the resulting `pull_request` event actually triggers `ci.yml` — GitHub
-suppresses workflow runs caused by `GITHUB_TOKEN`. If the secret is missing the
-workflow fails fast with an explicit error. To retry manually, run the workflow
-from the Actions tab.
+There is no automated flake-update workflow. Update the lockfile locally with:
+
+```bash
+nu    # nix flake update $NIXCONF
+```
+
+Review the diff, run `nix flake check`, and push. CI then validates the update
+on the resulting commit or PR.
 
 `.github/workflows/release.yml` publishes bootable artifacts, see
 [Releases](#releases).
