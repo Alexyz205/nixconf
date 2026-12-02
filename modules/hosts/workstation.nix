@@ -42,12 +42,11 @@ let
 
             services = {
               xserver = {
-                enable = true;
-                # Required for hardware.nvidia to actually activate: the module is
-                # gated on "nvidia" being listed here (nvidia.nix: nvidiaEnabled).
+                # Wayland-only desktop (niri + xwayland-satellite). Keep the
+                # NVIDIA videoDriver so hardware.nvidia still installs the
+                # driver, but do not start an X server.
+                enable = false;
                 videoDrivers = [ "nvidia" ];
-                # xserver pulls xterm into systemPackages; Ghostty is the terminal.
-                excludePackages = [ pkgs.xterm ];
               };
               # Disable TTS service: the graphical-desktop default enables
               # speech-dispatcher (pulls mbrola/espeak/flite, ~890MB, unused here).
@@ -108,6 +107,8 @@ let
               };
               upower.enable = true;
               udisks2.enable = true;
+              # DDC/CI rules for Noctalia's brightness service (ddcutil).
+              udev.packages = [ pkgs.ddcutil ];
               pipewire = {
                 enable = true;
                 alsa.enable = true;
@@ -131,7 +132,14 @@ let
                 scheme = palette.slug;
               };
               polarity = "dark";
-              # Disabled to avoid pulling inkscape as a build dependency (stylix uses it for icon recoloring)
+              opacity = {
+                applications = 1.0;
+                desktop = 0.85;
+                popups = 0.95;
+                terminal = 0.85;
+              };
+              # Disabled to avoid pulling inkscape as a build dependency (stylix
+              # uses it for icon recoloring). App themes do not need it.
               overlays.enable = false;
               icons.enable = false;
               cursor = {
@@ -286,7 +294,7 @@ let
               # RTX 5070: enable btop's CUDA GPU-usage support.
               btop.cudaSupport = true;
               niri = {
-                wallpaper = config.stylix.image;
+                wallpaper = "${config.stylix.image}";
                 settings = {
                   # The MSI MAG401QR reports 60 Hz as its preferred mode, so force
                   # the 155 Hz mode. Matched by make/model/serial rather than the
@@ -339,15 +347,6 @@ let
                   "/var/lib/etcd-backups"
                 ];
               };
-            };
-
-            sops.secrets.RESTIC_PASSWORD = {
-              sopsFile = ../../secrets/secrets.yaml;
-            };
-            sops.secrets.RESTIC_SSH_KEY = {
-              sopsFile = ../../secrets/secrets.yaml;
-              mode = "0400";
-              owner = "root";
             };
 
             # Talos etcd snapshot -> /var/lib/etcd-backups, which the restic
@@ -419,6 +418,8 @@ let
 
             hardware = {
               bluetooth.enable = true;
+              # Grants seat users access to /dev/i2c-* for DDC/CI brightness.
+              i2c.enable = true;
               graphics.enable = true;
               # Unconditional: enables the NVIDIA driver whenever an NVIDIA GPU
               # is present; harmless (module never binds) on non-NVIDIA hardware.
@@ -438,8 +439,9 @@ let
             };
             security.rtkit.enable = true;
             fonts.packages = with pkgs; [ nerd-fonts.jetbrains-mono ];
-            xdg.portal.enable = true;
-            xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+            # niri's NixOS module configures the portal backends
+            # (gnome+gtk) and the file-chooser mapping.
+            environment.sessionVariables.NIXOS_OZONE_WL = "1";
           }
         )
       ];

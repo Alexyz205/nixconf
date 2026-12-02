@@ -80,6 +80,33 @@ let
     [shell]
     clipboard_enabled = true
     clipboard_history_max_entries = 100
+    setup_wizard_enabled = false
+    niri_overview_type_to_launch_enabled = true
+    niri_overview_close_on_launch_enabled = true
+    settings_window_translucent = true
+    launch_apps_as_systemd_services = true
+
+    # Glass panels. Noctalia requests compositor blur; niri applies it with
+    # xray=false through the noctalia layer rule in modules/desktop/niri.nix.
+    [shell.panel]
+    transparency_mode = "glass"
+    borders = true
+    border_color = "outline_variant"
+    border_width = 1.0
+    shadow = true
+
+    [shell.screenshot]
+    save_to_file = true
+    directory = "~/Pictures/Screenshots"
+    filename_pattern = "screenshot_%Y%m%d_%H%M%S"
+    format = "png"
+    copy_to_clipboard = true
+    annotate = true
+    freeze_screen = true
+    show_cursor = false
+    region_modifier = "none"
+    show_region_hint = true
+    show_region_dimensions = true
 
     # niri has a single ext-session-lock slot. hyprlock/swayidle own it
     # (modules/desktop/lock.nix); enabling Noctalia's lockscreen too makes the
@@ -95,14 +122,34 @@ let
     margin_edge = 0
     radius = 0
     concave_edge_corners = false
+    background_opacity = 0.78
+    compositor_blur = true
     start = ["workspaces", "sysmon"]
-    end = ["media", "tray", "notifications", "volume", "network", "clock", "control-center"]
+    end = ["media", "tray", "notifications", "volume", "clock", "control-center"]
 
-    # Both hosts are desktops: no system battery (power tab: charge, profiles,
-    # peripheral batteries) and no controllable display backlight (monitor
-    # tab: brightness), so drop both instead of leaving empty tabs behind.
+    # Both hosts are desktops: no system battery. The monitor tab is kept
+    # because DDC/CI brightness is enabled below; drop "monitor" again if
+    # `ddcutil detect` finds nothing on the MSI MAG401QR.
     [control_center]
-    hidden_tabs = ["power", "monitor"]
+    hidden_tabs = ["power"]
+
+    [[control_center.shortcuts]]
+    type = "wifi"
+
+    [[control_center.shortcuts]]
+    type = "bluetooth"
+
+    [[control_center.shortcuts]]
+    type = "nightlight"
+
+    [[control_center.shortcuts]]
+    type = "notification"
+
+    [[control_center.shortcuts]]
+    type = "caffeine"
+
+    [[control_center.shortcuts]]
+    type = "noctalia/screen_recorder:toggle"
 
     [dock]
     enabled = false
@@ -122,6 +169,39 @@ let
     refresh_minutes = 30
     unit = "metric"
     effects = false
+
+    # Match the 150% ceiling used by the niri volume binds.
+    [audio]
+    enable_overdrive = true
+
+    # Scheduled from [location] (auto_locate); niri implements gamma-control.
+    [nightlight]
+    enabled = true
+    force = false
+    temperature_day = 6500
+    temperature_night = 4000
+
+    # DDC/CI brightness for the desktop monitor. Requires hardware.i2c and the
+    # ddcutil udev rules on the workstation host.
+    [brightness]
+    enable_ddcutil = true
+
+    [plugins]
+    enabled = ["noctalia/screen_recorder"]
+    auto_update = "official"
+
+    [plugin_settings."noctalia/screen_recorder"]
+    video_source = "portal"
+    frame_rate = 60
+    video_codec = "hevc"
+    video_encoder = "gpu"
+    directory = "~/Videos/Recordings"
+    filename_pattern = "recording_%Y%m%d_%H%M%S"
+    audio_source = "default_output"
+    show_cursor = false
+    replay_enabled = true
+    replay_duration = 60
+    replay_storage = "ram"
 
     # Floating desktop widgets. Coordinates are logical pixels on the primary
     # monitor; omit `output` so the first available monitor is used on both
@@ -286,6 +366,33 @@ in
           xdg.configFile = {
             "noctalia/config.toml".text = noctaliaConfig;
             "noctalia/palettes/${palette.slug}.json".text = builtins.toJSON noctaliaPalette;
+          };
+          # Runtime dependencies for Noctalia services and the screen recorder
+          # plugin (gpu-screen-recorder + slurp), plus DDC/CI brightness.
+          home.packages = [
+            pkgs.gpu-screen-recorder
+            pkgs.slurp
+            pkgs.ddcutil
+          ];
+
+          # Start Noctalia from systemd instead of niri's spawn-at-startup:
+          # own cgroup, restart on failure, and ordered before
+          # graphical-session.target so XDG autostart apps see the tray.
+          systemd.user.services.noctalia = {
+            Unit = {
+              Description = "Noctalia Wayland shell";
+              Documentation = [ "https://docs.noctalia.dev/v5/" ];
+              PartOf = [ "graphical-session.target" ];
+              After = [ "niri.service" ];
+              Before = [ "graphical-session.target" ];
+            };
+            Service = {
+              Type = "notify";
+              ExecStart = lib.getExe pkgs.noctalia;
+              Restart = "on-failure";
+              RestartSec = 2;
+            };
+            Install.WantedBy = [ "niri.service" ];
           };
         });
       };

@@ -22,6 +22,8 @@ let
       wallpaperPath =
         if wallpaper != null then wallpaper else "${palette.wallpapers.${palette.defaultWallpaper}}";
 
+      noctaliaBin = pkgs.lib.getExe pkgs.noctalia;
+
       # workspace "name" {} in declaration order (extraSettings preserves order,
       # unlike the `workspaces` option which sorts alphabetically).
       namedWorkspace = name: _: {
@@ -37,6 +39,35 @@ let
       # workspace focus bind with a cheat-sheet entry.
       ws = name: hotkey "Workspace: ${name}" { focus-workspace = name; };
 
+      workspaceNames = [
+        "dev"
+        "main"
+        "game"
+        "4"
+        "5"
+        "6"
+        "7"
+        "8"
+        "9"
+        "10"
+      ];
+
+      workspaceBinds =
+        pkgs.lib.listToAttrs (
+          pkgs.lib.imap0 (i: name: {
+            name = "Mod+${if i == 9 then "0" else toString (i + 1)}";
+            value = ws name;
+          }) workspaceNames
+        )
+        // pkgs.lib.listToAttrs (
+          pkgs.lib.imap0 (i: name: {
+            name = "Mod+Shift+${if i == 9 then "0" else toString (i + 1)}";
+            value = {
+              move-column-to-workspace = name;
+            };
+          }) workspaceNames
+        );
+
       baseSettings = {
         prefer-no-csd = _: { };
         debug.honor-xdg-activation-with-invalid-serial = _: { };
@@ -51,8 +82,11 @@ let
           touchpad = {
             natural-scroll = _: { };
             tap = _: { };
+            dwt = _: { };
+            drag-lock = _: { };
           };
           mouse.accel-profile = "flat";
+          workspace-auto-back-and-forth = _: { };
         };
 
         # Only binds that differ from niri's defaults get a hotkey-overlay-title;
@@ -67,11 +101,20 @@ let
           "Mod+T" = hotkey "Open a Terminal" { spawn = pkgs.lib.getExe pkgs.ghostty; };
           "Mod+Return" = hotkey "Open a Terminal" { spawn = pkgs.lib.getExe pkgs.ghostty; };
           "Mod+D" = hotkey "Run an Application" {
-            spawn-sh = "${pkgs.lib.getExe pkgs.noctalia} msg panel-toggle launcher";
+            spawn-sh = "${noctaliaBin} msg panel-toggle launcher";
+          };
+          "Mod+Space" = hotkey "Run an Application" {
+            spawn-sh = "${noctaliaBin} msg panel-toggle launcher";
+          };
+          "Mod+Shift+Comma" = hotkey "Control Center" {
+            spawn-sh = "${noctaliaBin} msg panel-toggle control-center";
+          };
+          "Mod+Ctrl+Comma" = hotkey "Noctalia Settings" {
+            spawn-sh = "${noctaliaBin} msg settings-toggle";
           };
           "Mod+S" = hotkey "Open Browser" { spawn-sh = pkgs.lib.getExe pkgs.chromium; };
           "Mod+Ctrl+V" = hotkey "Clipboard history" {
-            spawn-sh = "${pkgs.lib.getExe pkgs.noctalia} msg panel-toggle clipboard";
+            spawn-sh = "${noctaliaBin} msg panel-toggle clipboard";
           };
 
           # Windows.
@@ -83,6 +126,11 @@ let
             props.repeat = false;
             content.toggle-overview = _: { };
           };
+
+          "Mod+Home".focus-column-first = _: { };
+          "Mod+End".focus-column-last = _: { };
+          "Mod+Ctrl+Home".move-column-to-first = _: { };
+          "Mod+Ctrl+End".move-column-to-last = _: { };
 
           "Mod+Left".focus-column-left = _: { };
           "Mod+Down".focus-window-down = _: { };
@@ -101,11 +149,6 @@ let
           "Mod+Ctrl+J".move-window-down = _: { };
           "Mod+Ctrl+K".move-window-up = _: { };
           "Mod+Ctrl+L".move-column-right = _: { };
-
-          "Mod+Home".focus-column-first = _: { };
-          "Mod+End".focus-column-last = _: { };
-          "Mod+Ctrl+Home".move-column-to-first = _: { };
-          "Mod+Ctrl+End".move-column-to-last = _: { };
 
           "Mod+Shift+Left".focus-monitor-left = _: { };
           "Mod+Shift+Down".focus-monitor-down = _: { };
@@ -167,29 +210,6 @@ let
           "Mod+Shift+V".switch-focus-between-floating-and-tiling = _: { };
           "Mod+W".toggle-column-tabbed-display = _: { };
 
-          # Workspaces (digit binds, named so Mod+1 is always "dev").
-          "Mod+1" = ws "dev";
-          "Mod+2" = ws "main";
-          "Mod+3" = ws "game";
-          "Mod+4" = ws "4";
-          "Mod+5" = ws "5";
-          "Mod+6" = ws "6";
-          "Mod+7" = ws "7";
-          "Mod+8" = ws "8";
-          "Mod+9" = ws "9";
-          "Mod+0" = ws "10";
-
-          "Mod+Shift+1".move-column-to-workspace = "dev";
-          "Mod+Shift+2".move-column-to-workspace = "main";
-          "Mod+Shift+3".move-column-to-workspace = "game";
-          "Mod+Shift+4".move-column-to-workspace = "4";
-          "Mod+Shift+5".move-column-to-workspace = "5";
-          "Mod+Shift+6".move-column-to-workspace = "6";
-          "Mod+Shift+7".move-column-to-workspace = "7";
-          "Mod+Shift+8".move-column-to-workspace = "8";
-          "Mod+Shift+9".move-column-to-workspace = "9";
-          "Mod+Shift+0".move-column-to-workspace = "10";
-
           # Wheel.
           "Mod+WheelScrollDown" = _: {
             props."cooldown-ms" = 150;
@@ -218,10 +238,16 @@ let
           "Mod+Ctrl+Shift+WheelScrollDown".move-column-right = _: { };
           "Mod+Ctrl+Shift+WheelScrollUp".move-column-left = _: { };
 
-          # Screenshots.
-          "Print".screenshot = _: { };
-          "Ctrl+Print".screenshot-screen = _: { };
-          "Alt+Print".screenshot-window = _: { };
+          # Screenshots. Noctalia owns region/fullscreen capture (annotate,
+          # save to ~/Pictures/Screenshots, clipboard). niri keeps the window
+          # capture because Noctalia has no per-window IPC.
+          "Print" = hotkey "Screenshot region" {
+            spawn-sh = "${noctaliaBin} msg screenshot-region";
+          };
+          "Ctrl+Print" = hotkey "Screenshot fullscreen" {
+            spawn-sh = "${noctaliaBin} msg screenshot-fullscreen";
+          };
+          "Alt+Print" = hotkey "Screenshot window" { screenshot-window = _: { }; };
 
           # System.
           "Mod+Escape" = _: {
@@ -231,6 +257,9 @@ let
           "Mod+Shift+E" = hotkey "Exit niri" { quit = _: { }; };
           "Mod+Shift+Q" = _: { content.quit = _: { }; };
           "Mod+Shift+P" = hotkey "Power off monitors" { power-off-monitors = _: { }; };
+          "Mod+Alt+L" = hotkey "Session menu" {
+            spawn-sh = "${noctaliaBin} msg panel-toggle session";
+          };
           # Lock via logind: `loginctl lock-session` fires swayidle's `lock`
           # event (modules/desktop/lock.nix), the same code path as the idle
           # lock. There is no `systemctl lock` verb.
@@ -242,18 +271,29 @@ let
             spawn-sh = "${pkgs.lib.getExe' pkgs.systemd "systemctl"} suspend";
           };
 
-          # Volume.
+          # Volume. Noctalia shows its OSD; the wpctl fallback keeps the keys
+          # working while the shell is restarting.
           "XF86AudioRaiseVolume" = _: {
             props."allow-when-locked" = true;
-            content.spawn-sh = "wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%+";
+            content.spawn-sh = "${noctaliaBin} msg volume-up || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+";
           };
           "XF86AudioLowerVolume" = _: {
             props."allow-when-locked" = true;
-            content.spawn-sh = "wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%-";
+            content.spawn-sh = "${noctaliaBin} msg volume-down || wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-";
           };
           "XF86AudioMute" = _: {
             props."allow-when-locked" = true;
-            content.spawn-sh = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+            content.spawn-sh = "${noctaliaBin} msg volume-mute || wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+          };
+          "XF86AudioMicMute" = _: {
+            props."allow-when-locked" = true;
+            content.spawn-sh = "${noctaliaBin} msg mic-mute || wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
+          };
+          "XF86MonBrightnessUp" = _: {
+            content.spawn-sh = "${noctaliaBin} msg brightness-up";
+          };
+          "XF86MonBrightnessDown" = _: {
+            content.spawn-sh = "${noctaliaBin} msg brightness-down";
           };
 
           # Transport. niri maps none of these by default, so both the keyboard
@@ -279,23 +319,81 @@ let
             props."allow-when-locked" = true;
             content.spawn-sh = "${pkgs.lib.getExe pkgs.playerctl} next";
           };
-        };
+        }
+        // workspaceBinds;
 
         layout = {
           gaps = 5;
+          center-focused-column = "on-overflow";
           always-center-single-column = _: { };
+          default-column-width = {
+            proportion = 0.5;
+          };
+          preset-column-widths = [
+            { proportion = 0.25; }
+            { proportion = 0.33333; }
+            { proportion = 0.5; }
+            { proportion = 0.66667; }
+            { proportion = 0.75; }
+          ];
           background-color = "transparent";
           focus-ring = {
             width = 2;
             active-color = palette.mauve;
             inactive-color = palette.surface0;
           };
+          shadow = {
+            on = _: { };
+            softness = 30;
+            spread = 5;
+            offset = _: {
+              props = {
+                x = 0;
+                y = 5;
+              };
+            };
+            color = "#00000070";
+          };
+          tab-indicator = {
+            hide-when-single-tab = _: { };
+            place-within-column = _: { };
+            gap = 4;
+            width = 3;
+            position = "right";
+          };
         };
-        cursor.xcursor-size = 24;
+        cursor = {
+          xcursor-size = 24;
+          hide-after-inactive-ms = 1500;
+        };
+        hotkey-overlay.skip-at-startup = _: { };
+        overview = {
+          zoom = 0.5;
+          backdrop-color = palette.base;
+          workspace-shadow.off = _: { };
+        };
+        blur = {
+          passes = 3;
+          offset = 3.0;
+          noise = 0.03;
+          saturation = 1.2;
+        };
+        screenshot-path = "~/Pictures/Screenshots/niri_%Y-%m-%d_%H-%M-%S.png";
         layer-rules = [
           {
             matches = [ { namespace = "^swaybg$"; } ];
             place-within-backdrop = true;
+          }
+          {
+            # Noctalia publishes blur regions on its bar/panels/OSD. xray=false
+            # blurs the actual content behind them instead of the wallpaper.
+            matches = [
+              { namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"; }
+            ];
+            background-effect = {
+              blur = true;
+              xray = false;
+            };
           }
         ];
         window-rules = [
@@ -306,6 +404,10 @@ let
           {
             matches = [ { app-id = "^com\\.mitchellh\\.ghostty$"; } ];
             open-on-workspace = "dev";
+            background-effect = {
+              blur = true;
+              xray = true;
+            };
           }
           {
             # Steam client itself (windowed; only the games go fullscreen).
@@ -353,6 +455,44 @@ let
             open-fullscreen = true;
           }
           {
+            # Noctalia's Settings window is a normal toplevel; open it floating
+            # at a stable size with the same blur as the shell panels.
+            matches = [ { app-id = "^dev\\.noctalia\\.Noctalia$"; } ];
+            open-floating = true;
+            default-column-width = {
+              fixed = 1080;
+            };
+            default-window-height = {
+              fixed = 920;
+            };
+            background-effect = {
+              blur = true;
+              xray = false;
+            };
+          }
+          {
+            # Picture-in-Picture is a small always-on-top surface; keep it out
+            # of the tiling layout for Chromium and Firefox.
+            matches = [ { title = "^Picture-in-Picture$"; } ];
+            open-floating = true;
+            default-column-width = {
+              fixed = 480;
+            };
+            default-window-height = {
+              fixed = 270;
+            };
+          }
+          {
+            # Never leak password-manager contents into a portal screencast
+            # (Discord, Moonlight, OBS). Keep "screencast" rather than
+            # "screen-capture" so the Noctalia annotator still works.
+            matches = [
+              { app-id = "(?i)bitwarden"; }
+              { app-id = "^org\\.keepassxc\\.KeePassXC$"; }
+            ];
+            block-out-from = "screencast";
+          }
+          {
             matches = [ { } ];
             geometry-corner-radius = 20.0;
             clip-to-geometry = true;
@@ -361,7 +501,7 @@ let
 
         xwayland-satellite.path = pkgs.lib.getExe pkgs.xwayland-satellite;
         spawn-at-startup = [
-          (pkgs.lib.getExe pkgs.noctalia)
+          noctaliaBin
           [
             (pkgs.lib.getExe pkgs.swaybg)
             "-i"
