@@ -72,7 +72,7 @@ Commands:
   container (default)  Bootstrap inside a container / devpod as alexis:
                        single-user Nix, use the mounted repo, activate the
                        alexis@container profile (zsh, starship, tmux,
-                       lazygit/lazyvim, devenv, opencode).
+                       yazi, lazygit/lazyvim, devenv, opencode).
   server               Bootstrap a new server/image: multi-user Nix (daemon),
                        clone repo, activate the server home-manager profile.
   -h, --help           Show this help message
@@ -379,7 +379,7 @@ What was set up:
   - Nix:          single-user (no daemon — containers have no systemd)
   - Flakes:       enabled in $HOME/.config/nix/nix.conf
   - Repo:         $INSTALL_DIR
-  - Home-manager: $HM_CONFIG (zsh + starship + tmux + lazygit/lazyvim +
+  - Home-manager: $HM_CONFIG (zsh + starship + tmux + yazi + lazygit/lazyvim +
                   devenv + opencode)
   - Login shell:  zsh (devpod now drops you straight into it)
 

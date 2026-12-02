@@ -1,6 +1,19 @@
 { lib, ... }:
 let
   palette = import ../../config/theme;
+  yaziOptions = {
+    enable = lib.mkEnableOption "Yazi (terminal file manager)";
+    imageOpener = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Open images with imv (Linux only; needs a graphical session).";
+    };
+    mount = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Enable the mount.yazi plugin and its udisks2 helpers (Linux only).";
+    };
+  };
   yaziCfg = {
     enable = true;
     shellWrapperName = "y";
@@ -393,20 +406,20 @@ let
 
   # Dynamic parts: the git + mount plugins and their keymaps. Kept separate so
   # `yaziCfg` above stays a static, format-friendly base.
-  mkYaziCfg = { pkgs }: {
+  mkYaziCfg = { pkgs, cfg }: {
     # Tools referenced by the custom openers below, guaranteed on the yazi
     # wrapper's PATH.
     extraPackages = [
       pkgs.bat
     ]
-    # imv: the image/* opener (swayimg was Wayland-only and fails on X11; imv's
-    # wrapper picks the X11 or Wayland backend, so both desktops work).
+    # imv: the image/* opener (swayimg was Wayland-only and fails on X11;
+    # imv's wrapper picks the X11 or Wayland backend, so both desktops work).
     # Linux-gated because imv does not build on darwin.
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    ++ lib.optionals (cfg.imageOpener && pkgs.stdenv.hostPlatform.isLinux) [
       pkgs.imv
     ]
     # mount.yazi needs udisksctl/lsblk/eject (Linux) to mount disks.
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    ++ lib.optionals (cfg.mount && pkgs.stdenv.hostPlatform.isLinux) [
       pkgs.udisks2
       pkgs.util-linux
       pkgs.glib.bin
@@ -418,9 +431,11 @@ let
         setup = true;
         settings.order = 1500;
       };
-      mount = pkgs.yaziPlugins.mount;
       # bat-powered text previewer (replaces the built-in syntect `code`).
       bat = ../../config/yazi/bat.yazi;
+    }
+    // lib.optionalAttrs cfg.mount {
+      mount = pkgs.yaziPlugins.mount;
     };
 
     settings = {
@@ -447,7 +462,7 @@ let
             block = true;
           }
         ];
-        imv = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+        imv = lib.optionals (cfg.imageOpener && pkgs.stdenv.hostPlatform.isLinux) [
           {
             run = "imv %s";
             desc = "Open with imv";
@@ -466,7 +481,7 @@ let
           ];
         }
       ]
-      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+      ++ lib.optionals (cfg.imageOpener && pkgs.stdenv.hostPlatform.isLinux) [
         {
           mime = "image/*";
           use = [ "imv" ];
@@ -501,13 +516,15 @@ let
     };
 
     # mount.yazi: `M` opens a disk mount manager (udisksctl on Linux).
-    keymap.mgr.prepend_keymap = [
-      {
-        on = "M";
-        run = "plugin mount";
-        desc = "Manage mounted disks";
-      }
-    ];
+    keymap = lib.optionalAttrs cfg.mount {
+      mgr.prepend_keymap = [
+        {
+          on = "M";
+          run = "plugin mount";
+          desc = "Manage mounted disks";
+        }
+      ];
+    };
 
     theme.git = {
       unstaged = {
@@ -560,13 +577,14 @@ in
       ...
     }:
     {
-      options.modules.yazi.enable = lib.mkEnableOption "Yazi (terminal file manager)";
+      options.modules.yazi = yaziOptions;
       config = lib.mkIf config.modules.yazi.enable {
         home-manager.users = lib.genAttrs config.modules.users.homeUsers (
           _:
           {
             programs.yazi = lib.recursiveUpdate yaziCfg (mkYaziCfg {
               inherit pkgs;
+              cfg = config.modules.yazi;
             });
             programs.zsh.shellAliases.ygr = "y \"$(git rev-parse --show-toplevel 2>/dev/null)\"";
           }
@@ -585,10 +603,11 @@ in
       ...
     }:
     {
-      options.modules.yazi.enable = lib.mkEnableOption "Yazi (terminal file manager)";
+      options.modules.yazi = yaziOptions;
       config = lib.mkIf config.modules.yazi.enable {
         programs.yazi = lib.recursiveUpdate yaziCfg (mkYaziCfg {
           inherit pkgs;
+          cfg = config.modules.yazi;
         });
         programs.zsh.shellAliases.ygr = "y \"$(git rev-parse --show-toplevel 2>/dev/null)\"";
       };

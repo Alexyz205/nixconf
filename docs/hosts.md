@@ -19,6 +19,13 @@ module imports each feature **and** enables it with `mkDefault`, so a host file
 only lists deltas. Disable a tier feature with a plain `modules.<name>.enable =
 false`, or override its settings (`modules.sops.useYubikey = false`).
 
+`alexis@container` is the DevPod/devcontainer profile: the same shell, git and
+editor tooling as a desktop, including yazi, but without the CI/security/
+packaging groups. Yazi runs with `imageOpener` and `mount` disabled there (no
+display server or udisks daemon), and the managed shell exports
+`COLORTERM=truecolor` so delta diffs and lazygit keep their 24-bit theme colors
+when SSH/tmux drop the variable.
+
 ## Rebuild
 
 ```bash

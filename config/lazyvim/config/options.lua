@@ -10,9 +10,17 @@ g.snacks_animate = false
 -- (plugins/000-devenv.lua), which the import-order lint cannot see.
 g.lazyvim_check_order = false
 
--- Containers and ssh sessions have no X11/Wayland clipboard. Route yanks
--- through the terminal with OSC 52 and leave GUI/local Neovim untouched.
-if vim.fn.has("clipboard") == 0 then
+-- Prefer a real host clipboard tool. Containers, SSH hosts and tmux panes
+-- without one cannot reach the host clipboard, so route yanks through the
+-- terminal with OSC 52 instead.
+--
+-- This must run before any has("clipboard") call: that initializes (and
+-- caches) the provider, after which g.clipboard is silently ignored.
+local has_tool = vim.fn.executable("pbcopy") == 1
+	or (vim.env.WAYLAND_DISPLAY ~= nil and vim.fn.executable("wl-copy") == 1)
+	or (vim.env.DISPLAY ~= nil and (vim.fn.executable("xclip") == 1 or vim.fn.executable("xsel") == 1))
+
+if not has_tool then
 	g.clipboard = "osc52"
 	opt.clipboard = "unnamedplus"
 end

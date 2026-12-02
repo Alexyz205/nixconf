@@ -100,7 +100,9 @@ for containers, `alexis@server` for servers). Container mode is restricted to
 tiny `.devcontainer/Dockerfile` renames Ubuntu's `ubuntu` user to `alexis`
 (keeping UID/GID 1000), installs the setup dependencies, configures
 passwordless sudo, and prepares `/nix` for a single-user install. DevPod then
-remaps `alexis` to the host UID/GID.
+remaps `alexis` to the host UID/GID. The managed shell exports
+`COLORTERM=truecolor` so delta/lazygit keep the theme's 24-bit colors even
+though SSH and tmux do not forward it from the host terminal.
 The `containers` module already sets DevPod's `DOTFILES_URL` to this repo and
 `DOTFILES_SCRIPT=scripts/install.sh`, so `devpod up` clones the dotfiles and runs
 the script as `alexis` after setup. The script prefers the mounted
@@ -118,8 +120,10 @@ devpod ssh . --command 'cd "$PWD" && ./scripts/install.sh container --yes'
 ```
 
 The container profile is deliberately ultra-lean: zsh/starship/tmux, git/ssh,
-lazygit/lazyvim, devenv, and opencode. It does not install the CI, security or
-packaging groups; editor tooling comes from the project's `devenv.nix`.
+yazi, lazygit/lazyvim, devenv, and opencode. Yazi runs without its imv image
+opener and udisks mount plugin (no display server or udisks daemon). It does not
+install the CI, security or packaging groups; editor tooling comes from the
+project's `devenv.nix`.
 
 ```bash
 du   # devpod up .
@@ -176,8 +180,9 @@ yubikey, ghostty, containers plus youtube-music, chromium, rdp, artcraft and
 vlc); `personalExtra` builds on it with claude, thunderbird, Nextcloud and the
 Blender/FreeCAD 3D stack. macOS gets a cross-platform subset (`macosExtra`)
 since artcraft/youtube-music are Linux-only. `imv` (yazi's image opener) is a
-default on every Linux profile; its nixpkgs wrapper picks the Wayland or X11
-backend at launch.
+default on every graphical Linux profile; its nixpkgs wrapper picks the Wayland
+or X11 backend at launch. The container profile keeps yazi but disables imv and
+the mount plugin.
 
 NixOS hosts and standalone Linux profiles both get Chromium
 (`modules.chromium`). NixOS installs `pkgs.chromium`; on generic-Linux hosts

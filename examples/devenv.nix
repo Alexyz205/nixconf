@@ -32,7 +32,6 @@
   name = "my-repo";
 
   env = {
-    TERM = "screen-256color";
     LANG = "en_US.UTF-8";
     LC_ALL = "en_US.UTF-8";
   };

@@ -117,6 +117,11 @@ let
         # re-exec bat recursively. Hand paging to less (bat adds -RFK itself).
         BAT_PAGER = "less";
         LANG = "en_US.UTF-8";
+        # SSH/devpod and tmux do not forward COLORTERM from the outer terminal.
+        # Without it delta falls back to 256-color (mangling the theme's hex
+        # diff backgrounds) and lazygit's tcell UI drops to the 256-color
+        # palette. Export it explicitly so every managed shell stays truecolor.
+        COLORTERM = "truecolor";
       };
     in
     {
@@ -161,6 +166,10 @@ let
         ".config/delta/${palette.slug}.gitconfig".text = ''
           # Generated from config/theme/default.nix — do not edit by hand.
           [delta "${palette.slug}"]
+            # Always emit 24-bit codes; COLORTERM is not forwarded over SSH,
+            # devpod or tmux, and delta's "auto" would then downgrade the hex
+            # theme to approximated 256-color values.
+            true-color = always
             blame-palette = "${palette.base} ${palette.mantle} ${palette.crust} ${palette.surface0} ${palette.surface1}"
             commit-decoration-style = "${palette.overlay0} bold box ul"
             dark = true

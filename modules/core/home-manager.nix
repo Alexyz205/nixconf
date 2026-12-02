@@ -21,6 +21,7 @@ let
     zoxide
     starship
     tmux
+    yazi
   ];
   devModules = with config.nixconf.modules.homeManager; [
     lazygit
@@ -35,7 +36,6 @@ let
     containerModules
     ++ (with config.nixconf.modules.homeManager; [
       diskusage
-      yazi
       imv
       lazydocker
       btop
@@ -274,6 +274,13 @@ let
       zoxide.enable = true;
       starship.enable = true;
       tmux.enable = true;
+      # yazi is part of the shell set; the container has no display server or
+      # udisks daemon, so skip the imv opener and the mount plugin.
+      yazi = {
+        enable = true;
+        imageOpener = false;
+        mount = false;
+      };
       lazygit.enable = true;
       lazyvim.enable = true;
       devenv.enable = true;
