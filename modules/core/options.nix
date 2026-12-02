@@ -79,6 +79,26 @@ in
       type = lib.types.lazyAttrsOf (lib.types.listOf lib.types.raw);
       default = { };
     };
+    # Every feature name referenced by a NixOS tier, for the eval-time check
+    # that catches typos before a host build does.
+    nixosTierNames = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+    };
+    # ArtCraft app names exported by modules/creative/artcraft.nix, so the
+    # NixOS tier and the home-manager extras derive from one registry.
+    artcraftNames = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+    };
+    # Public software key generated on the workstation. It is authorized on the
+    # NAS/ISO hosts that need to accept that machine, so one literal lives here
+    # instead of being copied into every host file.
+    workstationSshKey = lib.mkOption {
+      type = lib.types.str;
+      default = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOBMQLDh11pxkVlW041VH9OmAYhpSwVwFu7vbOezQrIU alexis@workstation";
+      description = "Public SSH key of the workstation software identity.";
+    };
     darwinFeatures = lib.mkOption {
       type = lib.types.lazyAttrsOf (lib.types.listOf lib.types.raw);
       default = { };

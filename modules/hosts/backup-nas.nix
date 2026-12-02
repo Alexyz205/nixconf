@@ -7,6 +7,7 @@ let
   system = "x86_64-linux";
   lib = inputs.nixpkgs.lib;
   yubiPub = ../../config/ssh/id_ed25519_sk_rk_alexis-perso.pub;
+  workstationKey = config.nixconf.workstationSshKey;
   resticPub = ../../config/ssh/restic-backup.pub;
   resticKeys = lib.optional (builtins.pathExists resticPub) (lib.trim (builtins.readFile resticPub));
   # Optional extra client key (phone SSH app, spare laptop). Add the single
@@ -144,15 +145,11 @@ let
             systemd.services.sshd-keygen.wantedBy = [ "multi-user.target" ];
             users.users.root = {
               hashedPassword = "!";
-              openssh.authorizedKeys.keys = [
-                "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOBMQLDh11pxkVlW041VH9OmAYhpSwVwFu7vbOezQrIU alexis@workstation"
-              ]
-              ++ phoneKeys
-              ++ machineKeys;
+              openssh.authorizedKeys.keys = [ workstationKey ] ++ phoneKeys ++ machineKeys;
             };
             users.users.${config.modules.users.userName}.openssh.authorizedKeys.keys = [
               (lib.trim (builtins.readFile yubiPub))
-              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOBMQLDh11pxkVlW041VH9OmAYhpSwVwFu7vbOezQrIU alexis@workstation"
+              workstationKey
             ]
             ++ phoneKeys;
 

@@ -80,23 +80,13 @@ in
         };
       })
     ]
-    ++ (with config.nixconf.modules.darwin; [
-      system
-      defaults
-      security
-      homebrew
-      fonts
-    ])
+    ++ config.nixconf.darwinFeatures.base
     ++ [
       {
         nix.enable = false;
-        modules = {
-          darwin.system.enable = true;
-          darwin.defaults.enable = true;
-          darwin.security.enable = true;
-          darwin.homebrew.enable = true;
-          darwin.fonts.enable = true;
-        };
+        # Preserve the previous behaviour: Nix on macOS is managed outside
+        # nix-darwin's nix module (the base tier enables it by default).
+        modules.darwin.nix.enable = false;
       }
     ];
   };

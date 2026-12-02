@@ -87,7 +87,6 @@ let
                   "/var/log"
                   "/var/lib/nixos"
                   "/var/lib/systemd/coredump"
-                  "/etc/ssh"
                   "/var/lib/containers"
                   "/var/lib/sbctl"
                 ];
@@ -114,14 +113,6 @@ let
                   "/var/lib/sbctl"
                 ];
               };
-            };
-            sops.secrets.RESTIC_PASSWORD = {
-              sopsFile = ../../secrets/secrets.yaml;
-            };
-            sops.secrets.RESTIC_SSH_KEY = {
-              sopsFile = ../../secrets/secrets.yaml;
-              mode = "0400";
-              owner = "root";
             };
             users.users.${config.modules.users.userName}.openssh.authorizedKeys.keys = [
               (lib.trim (builtins.readFile yubiPub))

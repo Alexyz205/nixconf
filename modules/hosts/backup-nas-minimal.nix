@@ -8,6 +8,7 @@ let
   # Optional extra client key (phone SSH app, spare laptop). Add the single
   # public line to config/ssh/iphone.pub; absent file = no extra key.
   lib = inputs.nixpkgs.lib;
+  workstationKey = config.nixconf.workstationSshKey;
   phonePub = ../../config/ssh/iphone.pub;
   phoneKeys = lib.optional (builtins.pathExists phonePub) (lib.trim (builtins.readFile phonePub));
   machinePub = ../../config/ssh/macbook.pub;
@@ -29,8 +30,11 @@ in
           nixpkgs.hostPlatform = "x86_64-linux";
           system.stateVersion = "26.05";
 
-          networking.hostName = "backup-nas";
-          networking.hostId = "b4c9a7d2";
+          # Distinct identity from the production `backup-nas` host: both use
+          # the same LAN address, so sharing a hostname/hostId would make
+          # SSH/DNS and ZFS state ambiguous if both configs are ever live.
+          networking.hostName = "backup-nas-minimal";
+          networking.hostId = "7c2e4f19";
           networking.useNetworkd = true;
           networking.useDHCP = true;
           # Keep DHCP for management (.5) and add the NAS address as an alias
@@ -60,7 +64,7 @@ in
           users.users.root = {
             hashedPassword = "!";
             openssh.authorizedKeys.keys = [
-              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOBMQLDh11pxkVlW041VH9OmAYhpSwVwFu7vbOezQrIU alexis@workstation"
+              workstationKey
               (lib.trim (builtins.readFile yubiPub))
             ]
             ++ phoneKeys
@@ -70,7 +74,7 @@ in
             isNormalUser = true;
             extraGroups = [ "wheel" ];
             openssh.authorizedKeys.keys = [
-              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOBMQLDh11pxkVlW041VH9OmAYhpSwVwFu7vbOezQrIU alexis@workstation"
+              workstationKey
               (lib.trim (builtins.readFile yubiPub))
             ]
             ++ phoneKeys

@@ -7,6 +7,7 @@
 }:
 let
   diskoPkg = inputs.disko.packages.x86_64-linux.disko;
+  workstationKey = config.nixconf.workstationSshKey;
   machinePub = ../../config/ssh/macbook.pub;
   machineKeys = lib.optional (builtins.pathExists machinePub) (
     lib.trim (builtins.readFile machinePub)
@@ -68,10 +69,7 @@ in
           services.openssh.settings.PermitRootLogin = "prohibit-password";
           users.users.root = {
             password = "nixos";
-            openssh.authorizedKeys.keys = [
-              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOBMQLDh11pxkVlW041VH9OmAYhpSwVwFu7vbOezQrIU alexis@workstation"
-            ]
-            ++ machineKeys;
+            openssh.authorizedKeys.keys = [ workstationKey ] ++ machineKeys;
             # The install-CD profile sets initialHashedPassword = ""; force it
             # null so only `password` is set (silences the multiple-password
             # options warning without changing root login).
