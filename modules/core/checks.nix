@@ -101,7 +101,6 @@ in
                 enable = true;
                 basic = true;
                 nixTools = false;
-                lsp = false;
               };
             };
             system.stateVersion = "26.05";

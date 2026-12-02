@@ -5,28 +5,29 @@
 # entry is grouped by concern so you can pick what you want.
 #
 # Design rules (from the nixconf README):
-#   - One tool per job, no duplicates. LazyVim's `extras.lang.*` are lazy
-#     config only (mason is disabled); the binaries below are what LazyVim
-#     and opencode's built-in LSP pick up from $PATH.
-#   - Anything not already global on NixOS (compilers, language-specific
-#     toolchains) belongs here in the repo's devenv.nix.
+#   - nixconf ships no language tooling. The binaries below are what LazyVim's
+#     PATH-driven LSP/format/lint glue and opencode's built-in LSP pick up.
+#   - One tool per job, no duplicates: compilers, runtimes and unfree CLIs
+#     belong here in the repo's devenv.nix, never in nixconf.
 #   - Test prerequisites for the repo's CI/test script live here too.
 #
 # LSPs / formatters table (copy the row you need):
 #   language | LSP                          | formatter      | linter
-#   nix      | nil                          | nixfmt         | statix
+#   nix      | nixd                         | nixfmt         | statix, deadnix
 #   python   | basedpyright                 | ruff           | ruff
 #   shell    | bash-language-server         | shfmt          | shellcheck
 #   lua      | lua-language-server          | stylua         | luacheck
 #   markdown | marksman                     | prettierd      | markdownlint-cli2
-#   json     | vscode-json-languageserver   | —              | (in LSP)
-#   yaml     | yaml-language-server         | —              | (in LSP)
-#   toml     | taplo                        | —              | —
+#   json     | vscode-json-languageserver   | prettierd      | (in LSP)
+#   yaml     | yaml-language-server         | prettierd      | yamllint
+#   toml     | taplo                        | taplo          | —
 #   terraform| terraform-ls                 | terraform fmt  | tflint
-#   docker   | dockerfile-language-server-* | —              | hadolint
-#   cmake    | cmake-language-server        | gersemi        | gersemi --check
+#   docker   | dockerfile-language-server   | —              | hadolint
+#   cmake    | neocmakelsp                  | gersemi        | gersemi --check
 #   c/cpp    | clangd                       | clang-format   | clang-tidy
 #   arduino  | clangd (via c/cpp)           | clang-format   | clang-tidy
+#   ansible  | ansible-language-server      | prettierd      | ansible-lint
+#   helm     | helm-ls                      | —              | helm lint
 { pkgs, ... }: {
   name = "my-repo";
 
@@ -65,7 +66,7 @@
     # --- toml: LSP taplo
     # taplo
 
-    # --- nix: formatter nixfmt (LSP nil + linter statix via languages.nix)
+    # --- nix: formatter nixfmt (LSP nixd + linter statix via languages.nix)
     # nixfmt
 
     # --- python: linter + formatter ruff (LSP basedpyright via languages.python)
@@ -79,12 +80,12 @@
     # tflint
 
     # --- docker: LSPs + linter
-    # dockerfile-language-server-nodejs
+    # dockerfile-language-server
     # docker-compose-language-service
-    # hadolint
+    # hadolint # still fails to build with GHC 9.12 on nixpkgs-unstable
 
     # --- cmake: LSP + formatter/linter
-    # cmake-language-server
+    # neocmakelsp
     # gersemi
 
     # --- arduino: build tool (LSP clangd + fmt/lint via languages.c/cplusplus)
@@ -95,10 +96,10 @@
   # languages — compiler/runtime + matching LSP battery
   # ---------------------------------------------------------------------------
   languages = {
-    # --- nix: LSP nil, linter statix + deadnix (formatter nixfmt via packages)
+    # --- nix: LSP nixd, linter statix + deadnix (formatter nixfmt via packages)
     # nix = {
     #   enable = true;
-    #   lsp.package = pkgs.nil;
+    #   lsp.package = pkgs.nixd;
     # };
 
     # --- python: LSP basedpyright (linter + formatter ruff via packages)

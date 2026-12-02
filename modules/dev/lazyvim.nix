@@ -22,60 +22,56 @@ let
         # Core CLI deps (git, ripgrep, fd, lazygit, fzf, curl) are provided by the
         # packages, tmux, git and lazygit modules; skip LazyVim's own copies.
         installCoreDependencies = false;
+
+        # Language-agnostic extras only. Language support (LSP, formatter,
+        # linter, debugger, test adapter) is provided by the repo's devenv and
+        # discovered on $PATH by config/lazyvim/plugins/{lsp,langs}.lua.
         extras = {
           coding.blink.enable = true;
-          util.octo.enable = true;
           editor.snacks-picker.enable = true;
-          lang = {
-            ansible.enable = true;
-            clangd.enable = true;
-            cmake.enable = true;
-            docker.enable = true;
-            git.enable = true;
-            helm.enable = true;
-            json.enable = true;
-            markdown = {
-              enable = true;
-              # LazyVim's default markdown formatter is `prettier`, but only
-              # `prettierd` is installed, so point conform at it.
-              config = ''
-                return {
-                  {
-                    "stevearc/conform.nvim",
-                    optional = true,
-                    opts = {
-                      formatters_by_ft = {
-                        markdown = { "prettierd", "markdownlint-cli2" },
-                        ["markdown.mdx"] = { "prettierd", "markdownlint-cli2" },
-                      },
-                    },
-                  },
-                }
-              '';
-            };
-            nix.enable = true;
-            python.enable = true;
-            terraform.enable = true;
-            toml.enable = true;
-            yaml.enable = true;
-          };
+          util.octo.enable = true;
           ui = {
             indent-blankline.enable = true;
             treesitter-context.enable = true;
           };
         };
+
+        # Treesitter grammars are compiled .so files, not PATH binaries, so they
+        # cannot be supplied by devenv. Keep a small base set here.
+        treesitterParsers = with pkgs.vimPlugins.nvim-treesitter-parsers; [
+          bash
+          c
+          cmake
+          cpp
+          comment
+          diff
+          dockerfile
+          gitcommit
+          gitignore
+          json
+          lua
+          luadoc
+          markdown
+          markdown_inline
+          nix
+          python
+          query
+          regex
+          toml
+          vim
+          vimdoc
+          yaml
+        ];
+
         configFiles = toString ../../config/lazyvim;
 
         # Not in LazyVim's plugin manifest, so lazy.nvim would clone these at
         # runtime. Point it at the pinned nixpkgs packages instead.
         plugins.nix_pinned = ''
           return {
-            { "mfussenegger/nvim-dap", dir = "${pkgs.vimPlugins.nvim-dap}", dev = true, pin = true },
-            { "mfussenegger/nvim-dap-python", dir = "${pkgs.vimPlugins.nvim-dap-python}", dev = true, pin = true },
-            { "nickjvandyke/opencode.nvim", dir = "${pkgs.vimPlugins.opencode-nvim}", dev = true, pin = true },
             { "mikavilpas/yazi.nvim", dir = "${pkgs.vimPlugins.yazi-nvim}", dev = true, pin = true },
             { "christoomey/vim-tmux-navigator", dir = "${pkgs.vimPlugins.vim-tmux-navigator}", dev = true, pin = true },
-            { "rafamadriz/friendly-snippets", dir = "${pkgs.vimPlugins.friendly-snippets}", dev = true, pin = true },
+            { "rafamadriz/friendly-snippets", dir = "${pkgs.vimPlugins.friendly-snippets}", lazy = true, dev = true, pin = true },
           }
         '';
       };

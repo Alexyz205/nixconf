@@ -46,51 +46,6 @@ let
           nurl
           nixpkgs-review
         ];
-        # LSPs / formatters / linters on every host + home-manager profile so the
-        # tooling is on $PATH regardless of the dev environment.
-        lsp = [
-          # shell
-          bash-language-server
-          shfmt
-          shellcheck
-          # markdown
-          marksman
-          prettierd
-          markdownlint-cli2
-          # nix
-          deadnix
-          nil
-          nixfmt
-          statix
-          # lua
-          lua-language-server
-          luaPackages.luacheck
-          stylua
-          # python
-          basedpyright
-          ruff
-          # json / yaml / toml
-          taplo
-          vscode-langservers-extracted
-          yaml-language-server
-          # terraform (the CLI is unfree; keep it in the repo's devenv)
-          terraform-ls
-          tflint
-          # c / c++
-          clang-tools
-          # cmake
-          cmake-language-server
-          gersemi
-          # docker
-          docker-compose-language-service
-          dockerfile-language-server
-          hadolint
-          # ansible
-          ansible-language-server
-          ansible-lint
-          # helm
-          helm-ls
-        ];
         security = [
           age
           sops
@@ -110,7 +65,6 @@ let
         "nixTools"
         "ciSecurity"
         "nixPackaging"
-        "lsp"
         "security"
         "devTools"
         "desktop"
@@ -142,11 +96,6 @@ let
           type = lib.types.bool;
           default = true;
           description = "Nix packaging helpers (nix-init, nurl, nixpkgs-review).";
-        };
-        lsp = lib.mkOption {
-          type = lib.types.bool;
-          default = true;
-          description = "LSPs, formatters and linters for the languages in use.";
         };
         security = lib.mkOption {
           type = lib.types.bool;

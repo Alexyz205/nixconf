@@ -6,13 +6,20 @@ opt.scrolloff = 8
 opt.updatetime = 200
 
 g.snacks_animate = false
-g.lazyvim_python_lsp = "basedpyright"
+-- Extras may be imported from a devenv-provided spec file
+-- (plugins/000-devenv.lua), which the import-order lint cannot see.
+g.lazyvim_check_order = false
+
+-- Containers and ssh sessions have no X11/Wayland clipboard. Route yanks
+-- through the terminal with OSC 52 and leave GUI/local Neovim untouched.
+if vim.fn.has("clipboard") == 0 then
+	g.clipboard = "osc52"
+	opt.clipboard = "unnamedplus"
+end
 
 -- GitLab instances glab is logged in to. Kept here so the dashboard panes and
 -- the gitlab.nvim spec share one list.
 g.nixconf_gitlab_hosts = { "git.dxyz.pro", "gitlab.alexyz.org" }
-
-vim.filetype.add({ extension = { ino = "cpp" } })
 
 -- Keep swap files for crash recovery, but out of the project tree.
 local swapdir = vim.fn.stdpath("state") .. "/swap"

@@ -1,44 +1,44 @@
+-- Filetype detection + PATH-driven format/lint wiring.
+--
+-- nixconf no longer installs formatters, linters or LSPs. The binaries come
+-- from the repo's devenv (devenv/editor/* or languages.*); conform and
+-- nvim-lint skip any tool that is not on $PATH, so these maps are safe in every
+-- repository and activate automatically inside a devenv shell.
+
 vim.filetype.add({
 	pattern = {
 		[".*/%.github/workflows/.*%.yml"] = "yaml.ghaction",
 		[".*/%.github/workflows/.*%.yaml"] = "yaml.ghaction",
+		[".*/ansible/.*%.ya?ml"] = "yaml.ansible",
+		[".*/roles/.*/tasks/.*%.ya?ml"] = "yaml.ansible",
+		[".*/playbooks?/.*%.ya?ml"] = "yaml.ansible",
 	},
+	extension = { ino = "cpp" },
 })
 
 return {
-	{
-		-- Snacks' picker preview calls `render-markdown.render()` after a bare
-		-- `require`, which on lazyvim-nix resolves the dev-path module without
-		-- running the plugin's setup; state.config is still nil there and the
-		-- call crashes. Load eagerly so setup always precedes Snacks.
-		"MeanderingProgrammer/render-markdown.nvim",
-		lazy = false,
-	},
-	{
-		-- LazyVim's cmake extra expects neocmakelsp, which nixpkgs doesn't ship.
-		-- Use the packaged cmake-language-server instead.
-		"neovim/nvim-lspconfig",
-		optional = true,
-		opts = {
-			servers = {
-				neocmake = { enabled = false },
-				cmake = {},
-			},
-		},
-	},
 	{
 		"stevearc/conform.nvim",
 		optional = true,
 		opts = {
 			formatters_by_ft = {
+				c = { "clang-format" },
+				cpp = { "clang-format" },
 				cmake = { "gersemi" },
 				sh = { "shfmt" },
 				bash = { "shfmt" },
 				nix = { "nixfmt" },
 				lua = { "stylua" },
 				python = { "ruff_format" },
-				markdown = { "prettierd", "markdownlint-cli2" },
-				["markdown.mdx"] = { "prettierd", "markdownlint-cli2" },
+				terraform = { "terraform_fmt" },
+				tf = { "terraform_fmt" },
+				json = { "prettierd" },
+				yaml = { "prettierd" },
+				["yaml.ghaction"] = { "prettierd" },
+				["yaml.ansible"] = { "prettierd" },
+				toml = { "taplo" },
+				markdown = { "prettierd" },
+				["markdown.mdx"] = { "prettierd" },
 			},
 		},
 	},

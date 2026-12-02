@@ -332,7 +332,6 @@ let
         nixTools = true;
         ciSecurity = false;
         nixPackaging = false;
-        lsp = false;
         security = false;
         devTools = false;
         desktop = false;

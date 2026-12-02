@@ -118,9 +118,8 @@ devpod ssh . --command 'cd "$PWD" && ./scripts/install.sh container --yes'
 ```
 
 The container profile is deliberately ultra-lean: zsh/starship/tmux, git/ssh,
-lazygit/lazyvim, devenv, and opencode. It does not install the global LSP, CI,
-security, or packaging groups; those belong in the project's `devenv.nix` or
-the editor.
+lazygit/lazyvim, devenv, and opencode. It does not install the CI, security or
+packaging groups; editor tooling comes from the project's `devenv.nix`.
 
 ```bash
 du   # devpod up .
@@ -392,11 +391,11 @@ repository you start.
 
 ### For this repo
 
-`devenv.nix` at the root is kept to **only what this repo needs** — the test
-prerequisites for `scripts/test-all.sh`, treefmt, git hooks and tasks. Global
-tooling (secrets, LSPs/formatters/linters) is installed by the `packages`
-module's groups instead, so nothing is duplicated between the dev environment
-and the system.
+`devenv.nix` at the root imports the shared editor modules
+(`devenv/editor/common`, `devenv/editor/python`) and adds **only what this repo
+needs** — the test prerequisites for `scripts/test-all.sh`, treefmt, git hooks
+and tasks. nixconf installs no LSP, formatter or linter globally; Neovim picks
+them up from the dev shell's `$PATH`.
 
 The dev shell itself is optional — in day-to-day use the tools are already on
 `$PATH` via devenv **auto-activation** (see below). Drop into it manually only
@@ -425,21 +424,63 @@ cp $NIXCONF/examples/devenv.nix $REPO/devenv.nix
 devenv shell        # now enter that repo's dev environment
 ```
 
-The mental model: the `lazyvim` feature provides neovim + config + aliases, and
-the `packages.lsp` group installs the LSPs/formatters/linters that match the
-enabled LazyVim extras (nix, shell, markdown, lua, python, json/yaml/toml,
-terraform, c/cpp, cmake, docker, ansible, helm), so they work outside a devenv.
-Repo-specific toolchains and compilers still live in each repo's `devenv.nix`
-and take precedence on `$PATH` when the dev shell is active; the same goes for
-unfree tools such as the Terraform CLI. The template shows how to wire
-`packages` (extra standalone tools), `languages` (compiler/runtime + matching
-LSP batteries), `env`, `treefmt` (repo-wide formatters), `tasks` (project
-commands), `devcontainer`, and `containers` (CI). The full per-language
-LSP/formatter/linter table lives in the template — it's not duplicated here.
+The mental model: the `lazyvim` feature owns the **Neovim client** — core
+LazyVim, the language-agnostic extras, and the PATH-driven glue in
+`config/lazyvim/plugins/{lsp,langs}.lua`. It installs **no** language server,
+formatter, linter, debugger or test adapter. Those binaries come from the repo's
+`devenv` (the shared `devenv/editor/*` modules or `languages.*`) and activate
+automatically when Neovim is started from the dev shell. Compilers/runtimes and
+unfree CLIs stay in each repo's `devenv.nix`; the full per-language table lives
+in `examples/devenv.nix`.
 
-The rule is **one tool per job, no duplicates**. The global `packages.lsp` group
-covers the editors' language support; language-specific compilers/runtimes and
-unfree CLIs belong in the repo's `devenv.nix`, not in nixconf.
+What `devenv` cannot supply is anything Nix evaluates at build time: Neovim
+plugins and treesitter grammars. The base treesitter set is therefore pinned in
+`modules/dev/lazyvim.nix`, and per-language plugins are intentionally not
+provided.
+
+The rule is **one tool per job, no duplicates**: nixconf owns the editor client
+and the devenv modules own every binary.
+
+### Sharing editor tooling with an image-provided toolchain
+
+Repos whose compiler/runtime comes from an image (vendor SDK, CI image) should
+not copy the LSP package list into every `devenv.nix`. Import the editor-only
+modules instead:
+
+```yaml
+# devenv.yaml
+inputs:
+  nixpkgs:
+    url: github:NixOS/nixpkgs/nixpkgs-unstable
+  nixconf:
+    url: github:Alexyz205/nixconf
+    flake: false
+imports:
+  - nixconf/devenv/editor/common
+  - nixconf/devenv/editor/cpp
+  - nixconf/devenv/editor/cmake
+  - nixconf/devenv/editor/python
+```
+
+Modules under `devenv/editor/`: `common` (shell, markdown, nix, lua, json,
+yaml, toml, docker), `cpp`, `cmake`, `python`, `terraform`, `ansible`, `helm`,
+plus `all`. Each contributes **only `packages`** — never `languages.*`, a Nix
+compiler or a Nix python — so the image's toolchain stays authoritative on
+`$PATH`. The root project's `nixpkgs` pin is reused; there is no second nixpkgs
+input to update.
+
+The editor client side lives once in `config/lazyvim`: `lsp.lua` enables
+servers found on `$PATH`, and `langs.lua` maps filetypes to formatters/linters.
+A repo only opts into LazyVim extras when it needs Neovim _plugins_: the devenv
+module generates a Nix-pinned lazy.nvim spec file and exports it as
+`NIXCONF_LAZYVIM_PLUGINS`; `config/lazyvim/plugins/000-devenv.lua` loads it.
+`devenv/editor/python` uses this for `dap.core` + `test.core` (nvim-dap,
+neotest, neotest-python, debugpy). nixconf itself stays plugin-agnostic.
+
+`hadolint` is still absent because nixpkgs-unstable's Haskell packages fail to
+build with GHC 9.12; `dockerfile-language-server` and
+`docker-compose-language-service` are provided. Re-enable `hadolint` in
+`devenv/editor/docker` once upstream is fixed.
 
 ## Secrets
 

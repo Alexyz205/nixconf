@@ -5,14 +5,18 @@
 #   repository's treefmt setup, git hooks and tasks.
 # Devenv also gives auto-activation when you `cd` into this repo.
 #
-# Editors' LSPs, formatters and linters are deliberately NOT installed here:
-# the global `modules.packages.lsp` and `ciSecurity` groups already put them
-# on $PATH for every host and home-manager profile. This file stays
-# duplicate-free and specific to this repo.
+# Editor tooling (LSP, formatter, linter) is imported from `devenv/editor/*`.
+# nixconf no longer installs it globally: Neovim discovers it on $PATH from
+# this shell. Other repositories import the same modules in their devenv.yaml.
 #
 # The full commented template for copying into other repos lives at
 # `examples/devenv.nix`.
-{ pkgs, ... }: {
+{ pkgs, ... }:
+{
+  imports = [
+    ./devenv/editor/common/devenv.nix
+  ];
+
   name = "nixconf";
 
   env = {
