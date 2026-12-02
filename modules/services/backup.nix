@@ -3,6 +3,7 @@ _: {
     {
       config,
       lib,
+      options,
       pkgs,
       ...
     }:
@@ -22,9 +23,19 @@ _: {
           type = lib.types.str;
           default = "/run/secrets/RESTIC_PASSWORD";
           description = ''
-            File containing the restic repository password. Add
-            `sops.secrets.RESTIC_PASSWORD = { };` to the host (see
-            docs/backup.md) so sops-nix materialises it at this path.
+            File containing the restic repository password. The module declares
+            `sops.secrets.RESTIC_PASSWORD` from `modules.backup.sopsFile` so
+            sops-nix materialises it at this path. Override only when another
+            secret manager provides the file.
+          '';
+        };
+        sopsFile = lib.mkOption {
+          type = lib.types.path;
+          default = ../../secrets/secrets.yaml;
+          description = ''
+            Sops file that declares `RESTIC_PASSWORD` and `RESTIC_SSH_KEY`.
+            Defaults to this repo's secrets file; override on a host that keeps
+            its backups in its own sops file.
           '';
         };
         sshHost = lib.mkOption {
@@ -101,59 +112,73 @@ _: {
         };
       };
 
-      config = lib.mkIf config.modules.backup.enable {
-        assertions = [
+      config = lib.mkIf config.modules.backup.enable (
+        lib.mkMerge [
           {
-            assertion = config.modules.backup.repository != "";
-            message = "modules.backup.enable requires modules.backup.repository to be set (see docs/backup.md).";
+            assertions = [
+              {
+                assertion = config.modules.backup.repository != "";
+                message = "modules.backup.enable requires modules.backup.repository to be set (see docs/backup.md).";
+              }
+            ];
+
+            # `restic-nas snapshots`, `restic-nas ls latest`, ... with the
+            # repository and password file already set. sudo is required because
+            # the sops password/key are root-only.
+            environment.systemPackages = [
+              (pkgs.writeShellScriptBin "restic-nas" ''
+                exec sudo ${pkgs.restic}/bin/restic \
+                  -r ${config.modules.backup.repository} \
+                  --password-file ${config.modules.backup.passwordFile} \
+                  "$@"
+              '')
+            ];
+            environment.shellAliases.rs = "restic-nas";
+            # Home-manager's zsh does not source /etc/zshrc, so define the alias
+            # in the user's shell config as well.
+            home-manager.sharedModules = [
+              {
+                programs.zsh.shellAliases.rs = "restic-nas";
+              }
+            ];
+
+            programs.ssh.extraConfig = lib.mkIf (lib.hasPrefix "sftp:" config.modules.backup.repository) ''
+              Host ${config.modules.backup.sshHost}
+                HostName ${config.modules.backup.sshHostName}
+                User backup
+                IdentityFile ${config.modules.backup.sshKeyFile}
+                IdentitiesOnly yes
+                StrictHostKeyChecking accept-new
+            '';
+
+            services.restic.backups.daily = {
+              inherit (config.modules.backup)
+                repository
+                passwordFile
+                paths
+                exclude
+                ;
+              initialize = true;
+              pruneOpts = lib.mapAttrsToList (
+                unit: count: "--keep-${unit} ${toString count}"
+              ) config.modules.backup.keep;
+              timerConfig = {
+                OnCalendar = config.modules.backup.timer;
+                Persistent = true;
+              };
+            };
           }
-        ];
-
-        # `restic-nas snapshots`, `restic-nas ls latest`, ... with the
-        # repository and password file already set. sudo is required because
-        # the sops password/key are root-only.
-        environment.systemPackages = [
-          (pkgs.writeShellScriptBin "restic-nas" ''
-            exec sudo ${pkgs.restic}/bin/restic \
-              -r ${config.modules.backup.repository} \
-              --password-file ${config.modules.backup.passwordFile} \
-              "$@"
-          '')
-        ];
-        environment.shellAliases.rs = "restic-nas";
-        # Home-manager's zsh does not source /etc/zshrc, so define the alias
-        # in the user's shell config as well.
-        home-manager.sharedModules = [
-          {
-            programs.zsh.shellAliases.rs = "restic-nas";
-          }
-        ];
-
-        programs.ssh.extraConfig = lib.mkIf (lib.hasPrefix "sftp:" config.modules.backup.repository) ''
-          Host ${config.modules.backup.sshHost}
-            HostName ${config.modules.backup.sshHostName}
-            User backup
-            IdentityFile ${config.modules.backup.sshKeyFile}
-            IdentitiesOnly yes
-            StrictHostKeyChecking accept-new
-        '';
-
-        services.restic.backups.daily = {
-          inherit (config.modules.backup)
-            repository
-            passwordFile
-            paths
-            exclude
-            ;
-          initialize = true;
-          pruneOpts = lib.mapAttrsToList (
-            unit: count: "--keep-${unit} ${toString count}"
-          ) config.modules.backup.keep;
-          timerConfig = {
-            OnCalendar = config.modules.backup.timer;
-            Persistent = true;
-          };
-        };
-      };
+          (lib.optionalAttrs (options ? sops) {
+            sops.secrets.RESTIC_PASSWORD = {
+              sopsFile = config.modules.backup.sopsFile;
+            };
+            sops.secrets.RESTIC_SSH_KEY = {
+              sopsFile = config.modules.backup.sopsFile;
+              mode = "0400";
+              owner = "root";
+            };
+          })
+        ]
+      );
     };
 }

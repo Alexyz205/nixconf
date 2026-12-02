@@ -95,6 +95,9 @@ _: {
         # zfs-import/zfs-mount units.
         boot.supportedFilesystems = [ "zfs" ];
         boot.zfs.extraPools = [ cfg.poolName ];
+        # Root is not ZFS on these hosts; importing the root pool from the
+        # initrd is the new 26.11 default and avoids touching unrelated pools.
+        boot.zfs.forceImportRoot = false;
         # 16GB total: cap ARC at 8GiB and leave the rest for NFS/SFTP/restic.
         boot.extraModprobeConfig = "options zfs zfs_arc_max=8589934592";
 
