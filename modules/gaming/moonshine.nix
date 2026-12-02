@@ -77,6 +77,14 @@
           enable = true;
           user = config.modules.users.userName;
           inherit (cfg) firewallInterfaces extraPackages;
+          # systemd services do not inherit the graphical session's Vulkan/GL
+          # environment. Point the healthcheck at the NixOS driver tree so it
+          # finds the NVIDIA ICD after a reboot (a userspace/kernel driver
+          # mismatch still requires a reboot, not a switch).
+          environment = {
+            VK_ICD_FILENAMES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
+            LD_LIBRARY_PATH = "/run/opengl-driver/lib";
+          };
           # Moonshine gives each stream its own isolated Smithay compositor at
           # the client's negotiated resolution, so no monitor/HDMI dummy or
           # virtual output is needed: the Xbox gets a clean 16:9 1080p session

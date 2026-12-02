@@ -27,7 +27,6 @@ in
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     let
@@ -40,27 +39,17 @@ in
         "yazi"
       ];
 
-      # Generate a one-file store object so home.file can copy from it.
-      mkHide =
-        name:
-        pkgs.runCommand "hide-${name}" { } ''
-          mkdir -p $out
-          cat > $out/${name}.desktop <<'EOF'
-          [Desktop Entry]
-          Name=Hidden
-          Type=Application
-          NoDisplay=true
-          EOF
-        '';
-
       files =
         apps:
         builtins.listToAttrs (
           map (name: {
             name = ".local/share/applications/${name}.desktop";
-            value = {
-              source = "${mkHide name}/${name}.desktop";
-            };
+            value.text = ''
+              [Desktop Entry]
+              Name=Hidden
+              Type=Application
+              NoDisplay=true
+            '';
           }) apps
         );
     in

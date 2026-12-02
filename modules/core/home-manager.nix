@@ -41,119 +41,87 @@ let
       btop
       tv
     ]);
+  # ArtCraft extras are generated from the registry exported by
+  # modules/creative/artcraft.nix, so adding an app is one edit there.
+  artcraftExtras = builtins.listToAttrs (
+    map (name: {
+      inherit name;
+      value = [
+        config.nixconf.modules.homeManager.${name}
+        { modules.${name}.enable = true; }
+      ];
+    }) config.nixconf.artcraftNames
+  );
   # Opt-in extras, each gated by its own `enable` option. Every extra follows
   # the same shape: the feature module + the flag that switches it on.
-  extras = with config.nixconf.modules.homeManager; {
-    bitwarden = [
-      bitwarden
-      { modules.bitwarden.enable = true; }
-    ];
-    sops = [
-      inputs.sops-nix.homeManagerModules.sops
-      sops
-      { modules.sops.enable = true; }
-    ];
-    yubikey = [
-      yubikey
-      { modules.yubikey.enable = true; }
-    ];
-    ghostty = [
-      ghostty
-      { modules.ghostty.enable = true; }
-    ];
-    containers = [
-      containers
-      { modules.containers.enable = true; }
-    ];
-    gitlab = [
-      gitlab
-      { modules.gitlab.enable = true; }
-    ];
-    nextcloud = [
-      nextcloud
-      { modules.nextcloud.enable = true; }
-    ];
-    chromium = [
-      chromium
-      { modules.chromium.enable = true; }
-    ];
-    rdp = [
-      rdp
-      { modules.rdp.enable = true; }
-    ];
-    moonlight = [
-      moonlight
-      { modules.moonlight.enable = true; }
-    ];
-    claude = [
-      claude
-      { modules.claude.enable = true; }
-    ];
-    youtubeMusic = [
-      youtubeMusic
-      { modules.youtubeMusic.enable = true; }
-    ];
-    thunderbird = [
-      thunderbird
-      { modules.thunderbird.enable = true; }
-    ];
-    photocraft = [
-      photocraft
-      { modules.photocraft.enable = true; }
-    ];
-    lightcraft = [
-      lightcraft
-      { modules.lightcraft.enable = true; }
-    ];
-    pdfcraft = [
-      pdfcraft
-      { modules.pdfcraft.enable = true; }
-    ];
-    filmcraft = [
-      filmcraft
-      { modules.filmcraft.enable = true; }
-    ];
-    wordcraft = [
-      wordcraft
-      { modules.wordcraft.enable = true; }
-    ];
-    gridcraft = [
-      gridcraft
-      { modules.gridcraft.enable = true; }
-    ];
-    cadcraft = [
-      cadcraft
-      { modules.cadcraft.enable = true; }
-    ];
-    deckcraft = [
-      deckcraft
-      { modules.deckcraft.enable = true; }
-    ];
-    soundcraft = [
-      soundcraft
-      { modules.soundcraft.enable = true; }
-    ];
-    blender = [
-      blender
-      { modules.blender.enable = true; }
-    ];
-    freecad = [
-      freecad
-      { modules.freecad.enable = true; }
-    ];
-  };
+  extras =
+    (with config.nixconf.modules.homeManager; {
+      bitwarden = [
+        bitwarden
+        { modules.bitwarden.enable = true; }
+      ];
+      sops = [
+        inputs.sops-nix.homeManagerModules.sops
+        sops
+        { modules.sops.enable = true; }
+      ];
+      yubikey = [
+        yubikey
+        { modules.yubikey.enable = true; }
+      ];
+      ghostty = [
+        ghostty
+        { modules.ghostty.enable = true; }
+      ];
+      containers = [
+        containers
+        { modules.containers.enable = true; }
+      ];
+      gitlab = [
+        gitlab
+        { modules.gitlab.enable = true; }
+      ];
+      nextcloud = [
+        nextcloud
+        { modules.nextcloud.enable = true; }
+      ];
+      chromium = [
+        chromium
+        { modules.chromium.enable = true; }
+      ];
+      rdp = [
+        rdp
+        { modules.rdp.enable = true; }
+      ];
+      moonlight = [
+        moonlight
+        { modules.moonlight.enable = true; }
+      ];
+      claude = [
+        claude
+        { modules.claude.enable = true; }
+      ];
+      youtubeMusic = [
+        youtubeMusic
+        { modules.youtubeMusic.enable = true; }
+      ];
+      thunderbird = [
+        thunderbird
+        { modules.thunderbird.enable = true; }
+      ];
+      blender = [
+        blender
+        { modules.blender.enable = true; }
+      ];
+      freecad = [
+        freecad
+        { modules.freecad.enable = true; }
+      ];
+    })
+    // artcraftExtras;
   # Full ArtCraft suite (Linux-only flake packages), part of the default
   # desktop set.
-  artcraft =
-    extras.photocraft
-    ++ extras.lightcraft
-    ++ extras.pdfcraft
-    ++ extras.filmcraft
-    ++ extras.wordcraft
-    ++ extras.gridcraft
-    ++ extras.cadcraft
-    ++ extras.deckcraft
-    ++ extras.soundcraft;
+  artcraft = builtins.concatLists (map (name: extras.${name}) config.nixconf.artcraftNames);
 
   # One shared predicate for every profile and host (see nixconf.unfreePackages
   # in modules/core/options.nix), so a new unfree package is allowed in one

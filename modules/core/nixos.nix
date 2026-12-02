@@ -45,42 +45,36 @@ let
     "impermanence"
   ];
   # Interactive desktop host on top of the server stack.
-  desktopNames = serverNames ++ [
-    "network"
-    "yubikey"
-    "devenv"
-    "btop"
-    "ghostty"
-    "niri"
-    "wallpaper"
-    "noctalia"
-    "hiddenApps"
-    "lock"
-    "chromium"
-    "gitlab"
-    "claude"
-    "discord"
-    "steam"
-    "heroic"
-    "prism"
-    "controller"
-    "thunderbird"
-    "youtubeMusic"
-    "blender"
-    "freecad"
-    "imv"
-    "rdp"
-    "moonlight"
-    "photocraft"
-    "lightcraft"
-    "pdfcraft"
-    "filmcraft"
-    "wordcraft"
-    "gridcraft"
-    "cadcraft"
-    "deckcraft"
-    "soundcraft"
-  ];
+  desktopNames =
+    serverNames
+    ++ [
+      "network"
+      "yubikey"
+      "devenv"
+      "btop"
+      "ghostty"
+      "niri"
+      "wallpaper"
+      "noctalia"
+      "hiddenApps"
+      "lock"
+      "chromium"
+      "gitlab"
+      "claude"
+      "discord"
+      "steam"
+      "heroic"
+      "prism"
+      "controller"
+      "thunderbird"
+      "youtubeMusic"
+      "blender"
+      "freecad"
+      "imv"
+      "rdp"
+      "moonlight"
+    ]
+    ++ config.nixconf.artcraftNames;
 
   # Features that are imported by a tier but stay off until a host opts in
   # (they change boot security or need an external backup destination).
@@ -157,6 +151,7 @@ in
       server = [ (enableTier serverNames) ];
       desktop = [ (enableTier desktopNames) ];
     };
+    nixosTierNames = lib.unique (baseNames ++ serverNames ++ desktopNames);
     inherit mkHostCommon;
   };
 

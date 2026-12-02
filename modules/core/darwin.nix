@@ -4,7 +4,25 @@
   ...
 }:
 let
+  lib = inputs.nixpkgs.lib;
   features = config.nixconf.modules.darwin;
+  baseNames = [
+    "system"
+    "nix"
+    "defaults"
+    "security"
+    "homebrew"
+    "fonts"
+  ];
+
+  # Same pattern as the NixOS tiers: import each feature and enable it with
+  # mkDefault so the host only declares deltas.
+  enableDarwinTier = names: {
+    imports = map (name: features.${name}) names;
+    config.modules.darwin = lib.genAttrs names (_: {
+      enable = lib.mkDefault true;
+    });
+  };
   # Flake-level overlays. The inner nix-darwin module shadows `config`, so bind
   # the flake config first.
   flakeOverlays = config.nixconf.modules.overlays;
@@ -65,14 +83,7 @@ in
     darwinFeatures = {
       # Everything the macOS hosts share: base system, nix, defaults, security,
       # Homebrew and fonts. Hosts add only their deltas.
-      base = with features; [
-        system
-        nix
-        defaults
-        security
-        homebrew
-        fonts
-      ];
+      base = [ (enableDarwinTier baseNames) ];
     };
     inherit mkDarwinCommon;
   };

@@ -74,6 +74,20 @@ in
 
               mkdir -p "$out"
             '';
+
+        # Evaluation-only check: a tier must never reference a feature name
+        # that no module exports. Catches typos in the tier lists before a
+        # host build does.
+        tier-names =
+          assert lib.assertMsg (lib.all (name: features ? ${name}) config.nixconf.nixosTierNames)
+            "nixconf: unknown NixOS feature in a tier: ${
+              builtins.concatStringsSep ", " (
+                builtins.filter (name: !(features ? ${name})) config.nixconf.nixosTierNames
+              )
+            }";
+          pkgs.runCommand "nixconf-tier-names" { } ''
+            mkdir -p "$out"
+          '';
       }
       // lib.optionalAttrs (system == "x86_64-linux") {
         # Boot the server feature set in QEMU and assert the services that make

@@ -159,6 +159,10 @@ in
       packages = builtins.mapAttrs (name: _: mkArtCraft pkgs name) apps;
     };
 
+  # Single registry for the ArtCraft suite: the NixOS desktop tier and the
+  # home-manager extras both derive from this list.
+  nixconf.artcraftNames = builtins.attrNames apps;
+
   nixconf.modules = {
     nixos = builtins.mapAttrs (name: _: mkFeature "environment.systemPackages" name) apps;
     homeManager = builtins.mapAttrs (name: _: mkFeature "home.packages" name) apps;
