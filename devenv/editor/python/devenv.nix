@@ -7,6 +7,17 @@
 # NIXCONF_LAZYVIM_PLUGINS for config/lazyvim/plugins/000-devenv.lua to load.
 { pkgs, ... }:
 let
+  # neotest-python only accepts a neotest.py whose parent directory is named
+  # "neotest-python", but nixpkgs installs it as vimplugin-neotest-python-<ver>,
+  # so it always raises "neotest.py not found". Relax the check in the plugin.
+  neotest-python = pkgs.vimPlugins.neotest-python.overrideAttrs (old: {
+    postInstall = (old.postInstall or "") + ''
+      substituteInPlace $out/lua/neotest-python/base.lua \
+        --replace-fail 'vim.endswith(path, ("neotest-python%sneotest.py"):format(lib.files.sep))' \
+        'path:match("neotest%-python[^/]*/neotest%.py$") ~= nil'
+    '';
+  });
+
   lazyvimSpecs = pkgs.writeText "lazyvim-dap-test-python.lua" ''
     local function project_python(root)
       local venv = root .. "/.venv/bin/python"
@@ -30,9 +41,9 @@ let
       { "theHamsta/nvim-dap-virtual-text", dir = "${pkgs.vimPlugins.nvim-dap-virtual-text}", lazy = true, dev = true, pin = true },
       { "nvim-neotest/nvim-nio", dir = "${pkgs.vimPlugins.nvim-nio}", lazy = true, dev = true, pin = true },
       { "nvim-neotest/neotest", dir = "${pkgs.vimPlugins.neotest}", lazy = true, dev = true, pin = true },
-      { "nvim-neotest/neotest-python", dir = "${pkgs.vimPlugins.neotest-python}", lazy = true, dev = true, pin = true },
+      { "nvim-neotest/neotest-python", dir = "${neotest-python}", lazy = true, dev = true, pin = true },
 
-      -- Use the project's virtualenv for tests (pytest-xdist, compiled modules).
+      -- Use the project's virtualenv for tests.
       {
         "nvim-neotest/neotest",
         optional = true,
