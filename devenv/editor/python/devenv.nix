@@ -19,6 +19,11 @@ let
   });
 
   lazyvimSpecs = pkgs.writeText "lazyvim-dap-test-python.lua" ''
+    -- lazy.nvim's dev specs (dir + dev = true) load the Lua modules but do not
+    -- put the plugin root on the runtimepath, so neotest-python cannot find its
+    -- bundled neotest.py. Add it explicitly.
+    vim.opt.rtp:append("${neotest-python}")
+
     local function project_python(root)
       local venv = root .. "/.venv/bin/python"
       if vim.fn.executable(venv) == 1 then
