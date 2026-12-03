@@ -188,7 +188,8 @@ ensure_nix() {
       fi
     else
       # Single-user /nix must belong to the invoking user. The devcontainer
-      # Dockerfile already creates it; this keeps the script usable standalone.
+      # Feature intentionally leaves it unset so this runs after DevPod's UID
+      # remap; the branch also keeps the script usable standalone.
       if [[ ! -d /nix ]]; then
         log "Pre-creating /nix owned by $USER..."
         if command -v sudo >/dev/null 2>&1; then
@@ -321,7 +322,7 @@ set_login_shell() {
     warn "zsh not found in the home-manager profile; keeping the default shell."
     return 0
   }
-  # alexis gets passwordless sudo from the devcontainer Dockerfile for the
+  # alexis gets passwordless sudo from the devcontainer user-sync Feature for
   # privileged bits (symlink, /etc/shells, chsh).
   local sudo=""
   [[ "$(id -u)" == "0" ]] || sudo="sudo"
@@ -358,7 +359,7 @@ cmd_container() {
   fi
   if [[ "$(id -un)" != "alexis" ]]; then
     err "Container mode only supports the alexis dev user (running as $(id -un))."
-    err "Use the repo devcontainer; its Dockerfile creates alexis before DevPod runs the dotfiles script."
+    err "Use the repo devcontainer; its user-sync Feature creates alexis before DevPod runs the dotfiles script."
     exit 1
   fi
   HM_CONFIG="alexis@container"

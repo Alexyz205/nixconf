@@ -92,15 +92,18 @@ It installs Nix via the official installer (downloaded to a temp file — never
 `curl | sh`), uses the checkout it is run from (or clones the repo when run
 standalone), and activates the matching home-manager config (`alexis@container`
 for containers, `alexis@server` for servers). Container mode is restricted to
-`alexis`; the devcontainer Dockerfile creates that user before `install.sh` runs.
+`alexis`; the devcontainer user-sync Feature creates that user before
+`install.sh` runs.
 
 ### DevPod / devcontainer
 
-`.devcontainer/devcontainer.json` builds from the stock `ubuntu:24.04` image. A
-tiny `.devcontainer/Dockerfile` renames Ubuntu's `ubuntu` user to `alexis`
-(keeping UID/GID 1000), installs the setup dependencies, configures
-passwordless sudo, and prepares `/nix` for a single-user install. DevPod then
-remaps `alexis` to the host UID/GID. The managed shell exports
+`.devcontainer/devcontainer.json` uses the stock `ubuntu:24.04` image plus a
+local `.devcontainer/features/user-sync` Feature. The Feature removes every
+regular user and group, creates `alexis` (UID/GID 1000), installs the setup
+dependencies, configures passwordless sudo, and writes `/etc/nix/nix.conf`.
+Keeping exactly one regular user lets DevPod's `updateRemoteUserUID` remap
+`alexis` to the host UID/GID without clashes. `/nix` is created by `install.sh`
+at runtime so it belongs to the remapped user. The managed shell exports
 `COLORTERM=truecolor` so delta/lazygit keep the theme's 24-bit colors even
 though SSH and tmux do not forward it from the host terminal.
 The `containers` module already sets DevPod's `DOTFILES_URL` to this repo and

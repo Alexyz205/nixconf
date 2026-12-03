@@ -1,9 +1,36 @@
 -- Filetype detection + PATH-driven format/lint wiring.
 --
 -- nixconf no longer installs formatters, linters or LSPs. The binaries come
--- from the repo's devenv (devenv/editor/* or languages.*); conform and
--- nvim-lint skip any tool that is not on $PATH, so these maps are safe in every
--- repository and activate automatically inside a devenv shell.
+-- from the repo's devenv (devenv/editor/* or languages.*). conform checks $PATH
+-- before running a formatter and the LSP list below is guarded; nvim-lint does
+-- not, it spawns blindly and notifies ENOENT, so its map is filtered at load.
+
+-- nvim-lint's linters table loads each definition on demand, so read the real
+-- command instead of duplicating the name -> executable mapping.
+local function linter_available(name)
+	local ok, lint = pcall(require, "lint")
+	if not ok then
+		return true
+	end
+	local linter = lint.linters[name]
+	local cmd = type(linter) == "table" and linter.cmd or name
+	if type(cmd) == "table" then
+		cmd = cmd[1]
+	end
+	-- Leave function commands and unknown linters to nvim-lint.
+	if type(cmd) ~= "string" then
+		return true
+	end
+	return vim.fn.executable(cmd) == 1
+end
+
+local function filter_linters(by_ft)
+	local filtered = {}
+	for ft, names in pairs(by_ft) do
+		filtered[ft] = vim.tbl_filter(linter_available, names)
+	end
+	return filtered
+end
 
 vim.filetype.add({
 	pattern = {
@@ -45,8 +72,8 @@ return {
 	{
 		"mfussenegger/nvim-lint",
 		optional = true,
-		opts = {
-			linters = {
+		opts = function(_, opts)
+			opts.linters = vim.tbl_deep_extend("force", opts.linters or {}, {
 				gersemi = {
 					cmd = "gersemi",
 					args = { "--check" },
@@ -69,8 +96,8 @@ return {
 						return diagnostics
 					end,
 				},
-			},
-			linters_by_ft = {
+			})
+			opts.linters_by_ft = filter_linters(vim.tbl_deep_extend("force", opts.linters_by_ft or {}, {
 				sh = { "shellcheck" },
 				bash = { "shellcheck" },
 				nix = { "statix", "deadnix" },
@@ -84,7 +111,7 @@ return {
 				terraform = { "tflint", "terraform_validate" },
 				tf = { "tflint", "terraform_validate" },
 				cmake = { "gersemi" },
-			},
-		},
+			}))
+		end,
 	},
 }

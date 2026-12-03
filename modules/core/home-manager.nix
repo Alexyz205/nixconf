@@ -366,8 +366,8 @@ in
       hmProfile = "alexis@server";
       extra = extras.sops ++ extras.bitwarden;
     };
-    # DevPod/devcontainer profile. The Dockerfile creates alexis before DevPod
-    # runs the dotfiles script, and DevPod maps its UID/GID to the host.
+    # DevPod/devcontainer profile. The user-sync Feature creates alexis before
+    # DevPod runs the dotfiles script, and DevPod maps its UID/GID to the host.
     "alexis@container" = mkHome {
       system = "x86_64-linux";
       username = "alexis";

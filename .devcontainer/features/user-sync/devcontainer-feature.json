@@ -1,0 +1,14 @@
+{
+  "name": "user-sync",
+  "id": "user-sync",
+  "version": "1.0.0",
+  "description": "Keep exactly one regular user so the devcontainer runtime can sync its UID/GID with the host.",
+  "options": {
+    "username": {
+      "type": "string",
+      "description": "The single regular user to create. Must match containerUser/remoteUser.",
+      "default": "alexis"
+    }
+  },
+  "installsAfter": ["ghcr.io/devcontainers/features/common-utils"]
+}

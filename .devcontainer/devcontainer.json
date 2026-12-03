@@ -1,8 +1,10 @@
 {
   "name": "nixconf (alexis)",
-  "build": {
-    "dockerfile": "Dockerfile",
-    "context": "."
+  "image": "ubuntu:24.04",
+  "features": {
+    "./features/user-sync": {
+      "username": "alexis"
+    }
   },
   "containerUser": "alexis",
   "remoteUser": "alexis",
