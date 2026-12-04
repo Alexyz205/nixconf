@@ -160,15 +160,15 @@ docker run --rm -v "$PWD:/repo" ubuntu:24.04 chown -R 0:0 /repo
 
 ## Hosts
 
-| Host                 | Platform       | Type    | Key Features                                                                                 |
-| -------------------- | -------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `macbook`            | aarch64-darwin | Laptop  | nix-darwin, Homebrew, Ghostty                                                                |
-| `workstation`        | x86_64-linux   | Desktop | Niri WM, Vice City theme (stylix), greetd, pipewire, YubiKey LUKS + sudo, Nextcloud (davfs2) |
-| `headless-worker`    | x86_64-linux   | Server  | systemd-networkd, btrfs disko, SSH via YubiKey key, weekly GC                                |
-| `backup-nas`         | x86_64-linux   | NAS     | Production WTR layout: ZFS/NFSv4/SFTP, restic snapshots, NUT                                 |
-| `backup-nas-minimal` | x86_64-linux   | NAS     | Active test NAS (`192.168.1.113`), key-only root, no desktop tier                            |
-| `proxmox-vm`         | x86_64-linux   | VM      | cloud-init, Proxmox image, qemu-guest, minimal                                               |
-| `installer-iso`      | x86_64-linux   | USB ISO | Guided installer script with YubiKey auth                                                    |
+| Host                 | Platform       | Type    | Key Features                                                                                            |
+| -------------------- | -------------- | ------- | ------------------------------------------------------------------------------------------------------- |
+| `macbook`            | aarch64-darwin | Laptop  | nix-darwin, Homebrew, Ghostty                                                                           |
+| `workstation`        | x86_64-linux   | Desktop | Niri WM, Catppuccin Macchiato theme (stylix), greetd, pipewire, YubiKey LUKS + sudo, Nextcloud (davfs2) |
+| `headless-worker`    | x86_64-linux   | Server  | systemd-networkd, btrfs disko, SSH via YubiKey key, weekly GC                                           |
+| `backup-nas`         | x86_64-linux   | NAS     | Production WTR layout: ZFS/NFSv4/SFTP, restic snapshots, NUT                                            |
+| `backup-nas-minimal` | x86_64-linux   | NAS     | Active test NAS (`192.168.1.113`), key-only root, no desktop tier                                       |
+| `proxmox-vm`         | x86_64-linux   | VM      | cloud-init, Proxmox image, qemu-guest, minimal                                                          |
+| `installer-iso`      | x86_64-linux   | USB ISO | Guided installer script with YubiKey auth                                                               |
 
 Standalone home-manager profiles (`flake.homeConfigurations`):
 

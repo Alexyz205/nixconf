@@ -78,18 +78,18 @@ return {
 				local c = ok and pal.get_palette() or {}
 
 				local rainbow = {
-					Red = c.red or "#ff5c7a",
-					Yellow = c.yellow or "#ffcf5c",
-					Blue = c.blue or "#6fa2ff",
-					Orange = c.peach or "#ff9347",
-					Green = c.green or "#4fe0b0",
-					Violet = c.mauve or "#e05ac8",
-					Cyan = c.teal or "#43d6d0",
+					Red = c.red or "#ed8796",
+					Yellow = c.yellow or "#eed49f",
+					Blue = c.blue or "#8aadf4",
+					Orange = c.peach or "#f5a97f",
+					Green = c.green or "#a6da95",
+					Violet = c.mauve or "#c6a0f6",
+					Cyan = c.teal or "#8bd5ca",
 				}
 				for name, fg in pairs(rainbow) do
 					vim.api.nvim_set_hl(0, "Rainbow" .. name, { fg = fg })
 				end
-				vim.api.nvim_set_hl(0, "IblScope", { fg = c.lavender or "#b49bff" })
+				vim.api.nvim_set_hl(0, "IblScope", { fg = c.lavender or "#b7bdf8" })
 			end)
 
 			-- Cleaner look: keep the first indent level as a plain space / tab

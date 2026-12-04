@@ -132,7 +132,7 @@ let
           fg = "${palette.green}";
         };
         progress_label = {
-          fg = "#ffffff";
+          fg = "${palette.text}";
           bold = true;
         };
         progress_normal = {

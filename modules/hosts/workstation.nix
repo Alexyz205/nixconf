@@ -101,8 +101,8 @@ let
                   };
                 };
                 cursorTheme = {
-                  package = pkgs.catppuccin-cursors.mochaPink;
-                  name = "catppuccin-mocha-pink-cursors";
+                  package = pkgs.catppuccin-cursors.macchiatoPink;
+                  name = "catppuccin-macchiato-pink-cursors";
                 };
               };
               upower.enable = true;
@@ -143,8 +143,8 @@ let
               overlays.enable = false;
               icons.enable = false;
               cursor = {
-                package = pkgs.catppuccin-cursors.mochaPink;
-                name = "catppuccin-mocha-pink-cursors";
+                package = pkgs.catppuccin-cursors.macchiatoPink;
+                name = "catppuccin-macchiato-pink-cursors";
                 size = 24;
               };
               fonts = rec {

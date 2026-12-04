@@ -1,16 +1,15 @@
 # Active theme selector, single entry point for every themed module.
 #
-# Switch themes by changing the import below to ./catppuccin-mocha.nix (same
-# API: semantic names, Catppuccin-compatible aliases, raw, base16).
-#
-# Wallpapers are a catalog (config/theme/wallpapers.nix), independent of the
-# palette. `modules.wallpaper.desktop` and `modules.wallpaper.lock` pick names
-# from `theme.wallpaperNames`; the defaults are below.
+# The system uses exactly one palette: Catppuccin Macchiato. Wallpapers are a
+# catalog (config/theme/wallpapers.nix), independent of the palette.
+# `modules.wallpaper.desktop` and `modules.wallpaper.lock` pick names from
+# `theme.wallpaperNames`; the defaults are below. The GTA VI wallpaper catalog
+# is kept as-is.
 #
 # Extra helpers:
-#   theme.mkRecolor pkgs -> recolor upstream Catppuccin assets
+#   theme.mkRecolor pkgs -> remap upstream Catppuccin Mocha assets to Macchiato
 let
-  theme = import ./vice.nix;
+  theme = import ./catppuccin-macchiato.nix;
   wallpapers = import ./wallpapers.nix;
 in
 theme

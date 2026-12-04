@@ -184,15 +184,15 @@ let
             line-numbers-plus-style = bold "${palette.green}"
             line-numbers-right-style = "${palette.overlay0}"
             line-numbers-zero-style = "${palette.overlay0}"
-            minus-emph-style = bold syntax "#54263c"
-            minus-style = syntax "#3a1c2c"
-            plus-emph-style = bold syntax "#215242"
-            plus-style = syntax "#173a30"
+            minus-emph-style = bold syntax "#6a485a"
+            minus-style = syntax "#4c3a4c"
+            plus-emph-style = bold syntax "#51655a"
+            plus-style = syntax "#3e4b4c"
             map-styles = \
-              bold purple => syntax "#3f2a5c", \
-              bold blue => syntax "#263a66", \
-              bold cyan => syntax "#1d4854", \
-              bold yellow => syntax "#4f4224"
+              bold purple => syntax "#5c517c", \
+              bold blue => syntax "#47557b", \
+              bold cyan => syntax "#4a6475", \
+              bold yellow => syntax "#6a635d"
             syntax-theme = ${palette.name}
         '';
         ".config/eza/theme.yml".text = ''

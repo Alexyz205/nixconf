@@ -39,29 +39,26 @@ let
       # workspace focus bind with a cheat-sheet entry.
       ws = name: hotkey "Workspace: ${name}" { focus-workspace = name; };
 
+      # Digits map only to declared named workspaces: niri does not create an
+      # undeclared workspace on `focus-workspace "name"`, so a Mod+4 bind for a
+      # missing "4" would silently do nothing. Everything past "game" stays
+      # dynamic (Mod+U/I, Page Up/Down).
       workspaceNames = [
         "dev"
         "main"
         "game"
-        "4"
-        "5"
-        "6"
-        "7"
-        "8"
-        "9"
-        "10"
       ];
 
       workspaceBinds =
         pkgs.lib.listToAttrs (
           pkgs.lib.imap0 (i: name: {
-            name = "Mod+${if i == 9 then "0" else toString (i + 1)}";
+            name = "Mod+${toString (i + 1)}";
             value = ws name;
           }) workspaceNames
         )
         // pkgs.lib.listToAttrs (
           pkgs.lib.imap0 (i: name: {
-            name = "Mod+Shift+${if i == 9 then "0" else toString (i + 1)}";
+            name = "Mod+Shift+${toString (i + 1)}";
             value = {
               move-column-to-workspace = name;
             };

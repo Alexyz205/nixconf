@@ -9,7 +9,7 @@ command = ["fd -t f -H", "fd -t f -H -I", "fd -t f"]
 
 [preview]
 command = "bat -n --color=always '{}'"
-env = { BAT_THEME = "Catppuccin Mocha" }
+env = { BAT_THEME = "Catppuccin Macchiato" }
 
 [keybindings]
 enter = "actions:edit"

@@ -63,7 +63,7 @@ set_pref(prefs.inputs, "view_zoom_axis", "VERTICAL")
 try:
     theme = os.path.join(
         bpy.utils.user_resource("SCRIPTS", path="presets/interface_theme", create=True),
-        "Vice City.xml",
+        "Catppuccin Macchiato.xml",
     )
     if os.path.exists(theme):
         bpy.ops.script.execute_preset(

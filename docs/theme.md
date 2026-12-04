@@ -1,8 +1,8 @@
 # Theme
 
-The NixOS hosts and home-manager profiles use **one palette**: Vice City
-(`config/theme/vice.nix`), selected by `config/theme/default.nix`. There is no
-alternate theme or fallback palette.
+Every NixOS host and home-manager profile uses **one palette**: Catppuccin
+Macchiato (`config/theme/catppuccin-macchiato.nix`), selected by
+`config/theme/default.nix`. There is no alternate theme or fallback palette.
 
 nix-darwin hosts are not themed. There is no darwin theme module and no
 wallpaper management; macOS appearance is left to `modules/darwin/defaults.nix`
@@ -10,44 +10,54 @@ wallpaper management; macOS appearance is left to `modules/darwin/defaults.nix`
 
 ## Layout
 
-| File                             | Purpose                                                       |
-| -------------------------------- | ------------------------------------------------------------- |
-| `config/theme/default.nix`       | Active palette + wallpaper catalog re-export.                 |
-| `config/theme/vice.nix`          | Vice City dark palette built from the GTA 6 logo gradient.    |
-| `config/theme/gta-gradients.nix` | Exact Grabient samplings of the GTA 6 logo gradient + sunset. |
-| `config/theme/wallpapers.nix`    | Ultrawide (5120x2160) GTA VI wallpaper catalog.               |
-| `config/theme/wallpapers/`       | The wallpaper JPEGs.                                          |
+| File                                    | Purpose                                             |
+| --------------------------------------- | --------------------------------------------------- |
+| `config/theme/default.nix`              | Active palette + wallpaper catalog re-export.       |
+| `config/theme/catppuccin-macchiato.nix` | Catppuccin Macchiato palette (official hex values). |
+| `config/theme/recolor.nix`              | Maps upstream Mocha assets to Macchiato (FreeCAD).  |
+| `config/theme/wallpapers.nix`           | Ultrawide (5120x2160) GTA VI wallpaper catalog.     |
+| `config/theme/wallpapers/`              | The wallpaper JPEGs (kept unchanged).               |
 
 The palette exposes:
 
-- semantic names: `bg`, `fg`, `accentPink`, `accentMint`, ...
-- compatibility aliases used by existing modules: `base`, `text`, `mauve`, ...
+- semantic names: `base`, `text`, `mauve`, `surface0`, ...
 - `raw` (bare hex), `base16` (Stylix), `ansi` (terminals)
-- `name`, `slug`, `polarity`, `gradient`, `gradients`
+- `name`, `slug`, `polarity`, `gradient`
 
-The shell and desktop apps (Starship, bat, btop, Ghostty, tmux, yazi, lazygit,
-Noctalia, Chromium, niri, eza, delta, hyprlock) use the Vice City palette
-directly. Stylix's automatic targets are enabled for every supported app, so
-apps without a hand-written module follow the same palette. Catppuccin and all
-other themes are removed.
+## Tools
 
-## GTA gradients
+Every tool with a theme or cursor follows Catppuccin Macchiato:
 
-`gta-gradients.nix` stores two exact Grabient samplings:
+| Tool           | Source                                                    |
+| -------------- | --------------------------------------------------------- |
+| Bat            | `config/bat/themes/Catppuccin Macchiato.tmTheme`          |
+| btop           | Generated from the palette (`catppuccin-macchiato.theme`) |
+| Chromium       | `BrowserThemeColor` from the palette                      |
+| Delta          | Generated `[delta "catppuccin-macchiato"]` section        |
+| eza            | Generated `theme.yml` from the palette                    |
+| Ghostty        | Generated theme `catppuccin-macchiato`                    |
+| hyprlock       | Palette colors + selected lock wallpaper                  |
+| LazyVim/Neovim | `catppuccin` plugin, `flavour = "macchiato"`              |
+| lazygit        | Palette-driven `gui.theme`                                |
+| lazydocker     | Palette-driven `gui.theme`                                |
+| niri           | Palette-driven borders/focus ring                         |
+| Noctalia       | Palette-driven custom palette                             |
+| OpenCode       | `config/opencode/themes/catppuccin-macchiato.json`        |
+| Starship       | Palette-driven prompt                                     |
+| Television     | `config/television/themes/catppuccin-macchiato.toml`      |
+| tmux           | Catppuccin plugin, `@catppuccin_flavor "macchiato"`       |
+| Yazi           | Palette-driven `theme` and `theme.git`                    |
+| Blender        | Upstream `Catppuccin_Macchiato.xml`                       |
+| FreeCAD        | Upstream Catppuccin pack recolored to Macchiato           |
+| Thunderbird    | Upstream `macchiato-mauve.xpi`                            |
+| Cursors        | `pkgs.catppuccin-cursors.macchiatoPink`                   |
 
-- `logo` — the GTA 6 logo gradient, 32 stops (orange → pink → purple → blue).
-- `sunset` — "Violet to pink sunset", 8 stops, used for shades the logo does
-  not cover.
-
-`vice.nix` exposes both the exact logo gradient (`gradient`) and the full
-samplings (`gradients`). The accent roles used by the UI are hand-tuned variants
-sampled from those ramps: kept close to the brand colors, but adjusted so text
-and diffs stay readable on the dark surfaces. Surfaces and text use a dark
-indigo ramp because both gradients are bright accent ramps.
+Stylix's automatic targets are enabled for every supported app, so apps without
+a hand-written module also follow Macchiato. Other themes are removed.
 
 ## Wallpapers (NixOS)
 
-`config/theme/wallpapers.nix` is the list; keys are stable names. The
+`config/theme/wallpapers.nix` is the GTA VI catalog; keys are stable names. The
 `wallpaper` module picks two of them:
 
 ```nix
@@ -61,7 +71,8 @@ Defaults come from `theme.defaultWallpaper` / `theme.defaultLockWallpaper`.
 Every catalog entry is installed under `~/Pictures/Wallpapers/`, plus
 `desktop.jpg` and `lock.jpg` as stable aliases. `modules.wallpaper.desktop`
 drives `stylix.image`, niri, the greeter, and the Chromium picker;
-`modules.wallpaper.lock` drives hyprlock.
+`modules.wallpaper.lock` drives hyprlock. The wallpaper artwork is intentionally
+independent of the palette and stays as-is.
 
 List the available names with:
 
@@ -72,7 +83,7 @@ nix eval --impure --raw --expr 'let t = import ./config/theme/default.nix; in bu
 ## Chromium
 
 Chromium cannot use the artwork through enterprise policy. The module sets
-`BrowserThemeColor` from the Vice City palette, and enables
+`BrowserThemeColor` from the Macchiato palette, and enables
 `NTPCustomBackgroundEnabled`; pick any file under `~/Pictures/Wallpapers/` (or
 `desktop.jpg`) in Customize Chrome.
 
@@ -81,9 +92,11 @@ Chromium cannot use the artwork through enterprise policy. The module sets
 A few files keep a static copy of the palette (they are dotfiles, not generated
 at build time):
 
-- `config/lazyvim/lua/vice.lua` (base16 colors for `mini.base16`)
-- `config/television/themes/vice.toml`
-- `config/opencode/themes/vice.json`
+- `config/television/themes/catppuccin-macchiato.toml`
+- `config/opencode/themes/catppuccin-macchiato.json`
+- `config/ghostty/themes/catppuccin-macchiato`
+- `config/bat/themes/Catppuccin Macchiato.tmTheme`
 
-The bat theme is generated at build time from Stylix's base16 template with the
-Vice City colors, so it follows `config/theme/vice.nix` automatically.
+FreeCAD's upstream pack is Mocha-only, so `config/theme/recolor.nix` remaps its
+hex values to Macchiato at build time. Bat, Blender and Thunderbird use native
+Catppuccin Macchiato assets.

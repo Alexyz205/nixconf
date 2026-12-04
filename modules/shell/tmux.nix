@@ -83,7 +83,7 @@ let
           extraConfig = ''
             # The plugin's flavor file uses `set -ogq` (only-if-unset), so
             # defining the theme variables here, before its run-shell, makes
-            # Vice City the active palette.
+            # Catppuccin Macchiato the active palette.
             set -g @thm_bg "${palette.base}"
             set -g @thm_fg "${palette.text}"
             set -g @thm_rosewater "${palette.rosewater}"
@@ -110,7 +110,7 @@ let
             set -g @thm_surface_0 "${palette.surface0}"
             set -g @thm_mantle "${palette.mantle}"
             set -g @thm_crust "${palette.crust}"
-            set -g @catppuccin_flavor "mocha"
+            set -g @catppuccin_flavor "macchiato"
             set -g @catppuccin_window_status_style "rounded"
             set -g @catppuccin_window_text " #W"
             set -g @catppuccin_window_current_text " #W"

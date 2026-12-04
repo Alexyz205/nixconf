@@ -2,15 +2,15 @@ _:
 let
   theme = import ../../config/theme;
 
-  # Upstream Catppuccin theme XML recolored to the active palette, so the
-  # Blender UI follows the rest of the system without forking the file.
+  # Upstream Catppuccin Macchiato theme XML, so the Blender UI follows the
+  # rest of the system without forking the file.
   themeXml =
     pkgs:
-    (theme.mkRecolor pkgs).writeText "${theme.name}.xml" (
+    pkgs.writeText "${theme.name}.xml" (
       builtins.readFile (
         pkgs.fetchurl {
-          url = "https://raw.githubusercontent.com/Zentropivity/catppuccin-blender/main/Catppuccin_Mocha.xml";
-          hash = "sha256-s5Pct7PbacyWgUVJp0hXWr9xb7ENuPkuLfKc1SlA9wE=";
+          url = "https://raw.githubusercontent.com/Zentropivity/catppuccin-blender/e0e5b1092c8f4760014899e423233eb05648300a/Catppuccin_Macchiato.xml";
+          hash = "sha256-xy2BV3M3QUEc2wNQ/aTxJXGaTrSCw4XM68e8dRBIRVA=";
         }
       )
     );

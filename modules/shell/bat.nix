@@ -4,8 +4,8 @@ let
   mkBatCfg = pkgs: {
     enable = true;
     config.theme = theme.name;
-    themes."${theme.name}".src = (theme.mkRecolor pkgs).writeText "${theme.slug}.tmTheme" (
-      builtins.readFile (../../config/bat/themes + "/Catppuccin Mocha.tmTheme")
+    themes."${theme.name}".src = pkgs.writeText "${theme.slug}.tmTheme" (
+      builtins.readFile (../../config/bat/themes + "/Catppuccin Macchiato.tmTheme")
     );
   };
 in
