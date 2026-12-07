@@ -25,6 +25,15 @@ map("x", "<leader>p", [["_dP]], { desc = "Paste without yanking" })
 map({ "n", "v" }, "<leader>y", [["+y]], { desc = "Yank to system clipboard" })
 map("n", "<leader>Y", [["+Y]], { desc = "Yank line to system clipboard" })
 map("n", "<leader>cy", "<cmd>%y+<CR>", { desc = "Yank whole buffer" })
+
+-- Yanks go through wl-copy when available, so cliphist records them. This
+-- opens the same tv channel as `tv clipboard` when cliphist is installed.
+if vim.fn.executable("tv") == 1 and vim.fn.executable("cliphist") == 1 then
+	map("n", "<leader>yc", function()
+		require("snacks").terminal.open("tv clipboard")
+	end, { desc = "Clipboard history (tv)" })
+end
+
 map({ "n", "v" }, "<leader>d", [["_d]], { desc = "Delete without yanking" })
 
 map("n", "<leader><leader>", "<cmd>so<CR>", { desc = "Source buffer" })

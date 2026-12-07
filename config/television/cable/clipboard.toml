@@ -1,0 +1,37 @@
+[metadata]
+name = "clipboard"
+description = "Wayland clipboard history from cliphist"
+requirements = ["cliphist", "wl-copy"]
+
+[source]
+command = "cliphist list"
+display = "{split:\t:1}"
+output = "{split:\t:0}"
+no_sort = true
+frecency = false
+
+[preview]
+# Text entries are decoded; image entries show cliphist's metadata line so tv
+# does not try to render their binary payload.
+command = "id='{split:\t:0}'; row=$(cliphist list | awk -F '\t' -v id=\"$id\" '$1 == id' | cut -f2-); case \"$row\" in *'[[ binary data'*) printf '%s' \"$row\" ;; *) cliphist decode \"$id\" ;; esac"
+
+[keybindings]
+enter = "actions:copy"
+ctrl-d = "actions:delete"
+
+[actions.copy]
+description = "Copy the selected entry back to the Wayland clipboard"
+command = "cliphist decode '{split:\t:0}' | wl-copy"
+mode = "execute"
+
+[actions.delete]
+description = "Delete the selected entry from cliphist"
+command = "id='{split:\t:0}'; cliphist list | awk -F '\t' -v id=\"$id\" '$1 == id' | cliphist delete"
+mode = "fork"
+
+[ui]
+layout = "portrait"
+
+[ui.preview_panel]
+size = 50
+header = "Clipboard: {split:\t:1}"

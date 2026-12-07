@@ -117,8 +117,9 @@ in
             # unlock, so a `timeout 1800 systemctl hibernate` fires the instant
             # you type your password and the machine sleeps in your face.
             # Scheduling the action here (idleActionDelay after the lock) is
-            # deterministic and independent of idle events; the guard still
-            # requires the session to be locked, so an early unlock cancels it.
+            # deterministic and independent of idle events. The token makes a
+            # re-lock replace the previous schedule, and the locked guard still
+            # prevents the action when the session was unlocked in the meantime.
             idleLockScript = pkgs.writeShellScript "niri-idle-lock" ''
               set -u
               PATH="${scriptPath}:''${PATH:-}"
@@ -134,13 +135,22 @@ in
                 *) exit 1 ;;
               esac
 
-              [ -e "$lockPending" ] && exit 0
-              touch "$lockPending"
+              # A re-lock before the timer fires must not inherit the previous
+              # schedule. Write a fresh token and let older timers see the
+              # mismatch and exit; this also keeps the monitor power-off below
+              # from being skipped on a re-lock.
+              token="$$-$RANDOM"
+              printf '%s' "$token" > "$lockPending"
 
               # Power off monitors shortly after locking (niri wakes them on activity).
               ( sleep 5; locked && ${niri} msg action power-off-monitors ) &
               # Sleep after the configured delay, only while the session is still locked.
-              ( sleep ${toString config.modules.lock.idleActionDelay}; rm -f "$lockPending"; locked && ${systemctl} ${config.modules.lock.idleAction} ) &
+              (
+                sleep ${toString config.modules.lock.idleActionDelay}
+                [ "$(cat "$lockPending" 2>/dev/null)" = "$token" ] || exit 0
+                rm -f "$lockPending"
+                locked && ${systemctl} ${config.modules.lock.idleAction}
+              ) &
               disown 2>/dev/null || true
               exit 0
             '';
