@@ -40,6 +40,7 @@ let
           command = "delta --paging=never";
         }
       ];
+      services."gitlab.alexyz.org" = "gitlab:gitlab.alexyz.org";
     };
   };
 in
