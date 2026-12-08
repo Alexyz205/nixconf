@@ -49,9 +49,6 @@ let
     { pkgs }:
     let
       sshSplitPkg = sshSplit { inherit pkgs; };
-      smartRename = pkgs.writeShellScript "tmux-smart-rename" (
-        builtins.readFile ../../config/tmux/smart-rename.sh
-      );
       # The popup runs with the tmux server's environment, where $NIXCONF can
       # point at another checkout (or nowhere). Bake absolute store paths into
       # the wrapper so the menu never depends on the caller's variables.
@@ -158,15 +155,6 @@ let
         setw -g aggressive-resize on
         set -g base-index 1
         setw -g pane-base-index 1
-        # Smart window names: opencode session title first, then SSH, git repo,
-        # path and command. Hooks make updates immediate; a manual rename turns
-        # automatic-rename off, which pauses the script so the name sticks.
-        setw -g automatic-rename on
-        setw -g automatic-rename-format '#{?@smart-name,#{@smart-name},#{?pane_title,#{pane_title},#{pane_current_command}}}'
-        set-hook -g -w pane-title-changed "run-shell -b '${smartRename} #{window_id}'"
-        set-hook -g after-select-pane "run-shell -b '${smartRename} #{window_id}'"
-        set-hook -g after-new-window "run-shell -b '${smartRename} #{window_id}'"
-        set-hook -g after-split-window "run-shell -b '${smartRename} #{window_id}'"
         set -g mouse on
         setw -g mode-keys vi
         set -s set-clipboard on
