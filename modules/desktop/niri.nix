@@ -498,7 +498,6 @@ let
 
         xwayland-satellite.path = pkgs.lib.getExe pkgs.xwayland-satellite;
         spawn-at-startup = [
-          noctaliaBin
           [
             (pkgs.lib.getExe pkgs.swaybg)
             "-i"
