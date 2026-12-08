@@ -14,8 +14,8 @@ let
   };
 
   # Authentication is deliberately not managed by Nix: glab stores the host's
-  # OAuth token (or PAT) in the OS keyring after one interactive login
-  # (`glab auth login --hostname <host> --web`), falling back to its own 0600
+  # personal access token in the OS keyring after one interactive login
+  # (`glab auth login --hostname <host>`), falling back to its own 0600
   # config when no keyring is available. This keeps credentials out of the repo,
   # sops and the Nix store, and lets each machine authenticate only the hosts it
   # is allowed to use. Only the non-secret credential helpers are declared here.

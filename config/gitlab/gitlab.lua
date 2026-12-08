@@ -3,8 +3,9 @@
 vim.env.CGO_ENABLED = "0"
 
 -- gitlab.nvim authenticates through the glab CLI: `glab auth login` stores the
--- OAuth token in the OS keyring, and the provider below reads it back for the
--- repository's host instead of exporting GITLAB_TOKEN to every child process.
+-- host's personal access token in the OS keyring, and the provider below reads
+-- it back for the repository's host instead of exporting GITLAB_TOKEN to every
+-- child process.
 local function gitlab_hosts()
 	local hosts = {}
 	for _, host in ipairs(vim.g.nixconf_gitlab_hosts or {}) do
@@ -35,14 +36,13 @@ local function remote_host()
 end
 
 -- Read the host's token from glab's store instead of the environment, so the
--- token exists only in glab/nvim and never in every child process. OAuth access
--- tokens expire, so make an authenticated glab call first: that is what makes
--- glab refresh an expired token before it is read back.
+-- token exists only in glab/nvim and never in every child process. Use a
+-- personal access token: the plugin sends PRIVATE-TOKEN, which GitLab rejects
+-- with 401 when the token is an OAuth2 access token.
 local function glab_token(host)
 	if vim.fn.executable("glab") == 0 then
 		return nil
 	end
-	vim.system({ "glab", "auth", "status", "--hostname", host }, { text = true, timeout = 10000 }):wait()
 	local result = vim.system({ "glab", "config", "get", "token", "--host", host }, { text = true }):wait()
 	if result.code ~= 0 then
 		return nil
