@@ -40,6 +40,11 @@ let
           {
             disko.devices.disk.main.device = diskDevice;
 
+            # 6.18.66 oopses in free_pages_and_swap_cache() when niri drops
+            # Wayland shm pools backed by the swap cache. Stay on 6.12 LTS
+            # until the 6.18 swap-cache fixes are backported.
+            boot.kernelPackages = pkgs.linuxPackages_6_12;
+
             services = {
               xserver = {
                 # Wayland-only desktop (niri + xwayland-satellite). Keep the
