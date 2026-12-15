@@ -18,6 +18,11 @@ let
           default = [ ];
           description = "Extra identity files appended after the default ~/.ssh/id_ed25519";
         };
+        personalHosts = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Include personal workstation/NAS/Proxmox host aliases in the generated SSH client config.";
+        };
       };
       config = lib.mkIf config.modules.ssh.enable {
         # Local agent for key handles. Agent forwarding is only meaningful
@@ -38,60 +43,65 @@ let
           # LAN names); use the name so the config survives address changes.
           # Trusted hosts opt in to agent forwarding here: onward ssh/git from
           # them uses the local agent (touch on the YubiKey at this end).
-          settings.workstation = {
-            HostName = "workstation.alexyz.org";
-            ForwardAgent = "yes";
-          };
-          # Short aliases for the NAS (PiHole static records).
-          settings.nas = {
-            HostName = "nas.alexyz.org";
-            ForwardAgent = "yes";
-          };
-          settings.backup-nas = {
-            HostName = "nas.alexyz.org";
-            ForwardAgent = "yes";
-          };
-          # Proxmox node (web UI on 8006, SSH on 22).
-          settings.proxmox = {
-            HostName = "proxmox.alexyz.org";
-            ForwardAgent = "yes";
-          };
-          settings.pve = {
-            HostName = "proxmox.alexyz.org";
-            ForwardAgent = "yes";
-          };
-          settings."*" = {
-            IdentityFile = [ "~/.ssh/id_ed25519" ] ++ config.modules.ssh.identityFiles;
-            IdentitiesOnly = "yes";
-            SecurityKeyProvider = "internal";
-            # Connection multiplexing: the first SSH to a host pays the
-            # handshake (and the YubiKey touch); later tabs, `ws` reattaches and
-            # scp/git over SSH reuse the master socket for 10 minutes.
-            # `ssh -O exit <host>` clears a stale master.
-            ControlMaster = "auto";
-            ControlPath = "~/.ssh/cm/%C";
-            ControlPersist = "10m";
-            ServerAliveInterval = 30;
-            ServerAliveCountMax = 3;
-            # Explicit, conservative client defaults (nothing here overrides a
-            # per-host block): no forwarding unless a trusted host opts in,
-            # no compression on LAN/VPN, a bounded connect timeout, and
-            # hashed host names on disk. AddKeysToAgent loads a key into the
-            # local agent on first use so it can be forwarded.
-            AddKeysToAgent = "yes";
-            ForwardAgent = "no";
-            ForwardX11 = "no";
-            ForwardX11Trusted = "no";
-            Compression = "no";
-            HashKnownHosts = "yes";
-            StrictHostKeyChecking = "ask";
-            UpdateHostKeys = "yes";
-            TCPKeepAlive = "yes";
-            IPQoS = "lowdelay throughput";
-            ConnectTimeout = 10;
-            ConnectionAttempts = 1;
-            LogLevel = "INFO";
-          };
+          settings =
+            lib.optionalAttrs config.modules.ssh.personalHosts {
+              workstation = {
+                HostName = "workstation.alexyz.org";
+                ForwardAgent = "yes";
+              };
+              # Short aliases for the NAS (PiHole static records).
+              nas = {
+                HostName = "nas.alexyz.org";
+                ForwardAgent = "yes";
+              };
+              backup-nas = {
+                HostName = "nas.alexyz.org";
+                ForwardAgent = "yes";
+              };
+              # Proxmox node (web UI on 8006, SSH on 22).
+              proxmox = {
+                HostName = "proxmox.alexyz.org";
+                ForwardAgent = "yes";
+              };
+              pve = {
+                HostName = "proxmox.alexyz.org";
+                ForwardAgent = "yes";
+              };
+            }
+            // {
+              "*" = {
+                IdentityFile = [ "~/.ssh/id_ed25519" ] ++ config.modules.ssh.identityFiles;
+                IdentitiesOnly = "yes";
+                SecurityKeyProvider = "internal";
+                # Connection multiplexing: the first SSH to a host pays the
+                # handshake (and the YubiKey touch); later tabs, `ws` reattaches and
+                # scp/git over SSH reuse the master socket for 10 minutes.
+                # `ssh -O exit <host>` clears a stale master.
+                ControlMaster = "auto";
+                ControlPath = "~/.ssh/cm/%C";
+                ControlPersist = "10m";
+                ServerAliveInterval = 30;
+                ServerAliveCountMax = 3;
+                # Explicit, conservative client defaults (nothing here overrides a
+                # per-host block): no forwarding unless a trusted host opts in,
+                # no compression on LAN/VPN, a bounded connect timeout, and
+                # hashed host names on disk. AddKeysToAgent loads a key into the
+                # local agent on first use so it can be forwarded.
+                AddKeysToAgent = "yes";
+                ForwardAgent = "no";
+                ForwardX11 = "no";
+                ForwardX11Trusted = "no";
+                Compression = "no";
+                HashKnownHosts = "yes";
+                StrictHostKeyChecking = "ask";
+                UpdateHostKeys = "yes";
+                TCPKeepAlive = "yes";
+                IPQoS = "lowdelay throughput";
+                ConnectTimeout = 10;
+                ConnectionAttempts = 1;
+                LogLevel = "INFO";
+              };
+            };
         };
         home.file.".ssh/cm/.keep".text = "";
       };
