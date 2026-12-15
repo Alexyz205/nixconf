@@ -23,26 +23,26 @@ let
 
   apps = {
     photocraft = {
-      version = "0.23.1";
-      hash = "sha256-Q4Ou9noHzDcK0lCm7WABUgXT5sRj+vP/Sw9nuBeMz8g=";
+      version = "0.24.6";
+      hash = "sha256-tP4llN8UgaPCQ0js+qsmEehZT3Vzc7cJdfWAJjWieFk=";
       label = "PhotoCraft image editor";
       description = "Image editor, a clean-room Photoshop reimplementation";
     };
     lightcraft = {
-      version = "0.21.1";
-      hash = "sha256-sSPeFpFYCaeeZLpO467p4c3tbvI7c3wG+Bzcfi8obWI=";
+      version = "0.23.0";
+      hash = "sha256-Io4UjZj478Of92K1Jm1ErqZaMCd4AY+HG2F8XOAX8Ws=";
       label = "LightCraft photo library and raw developer";
       description = "Photo library and raw developer, a clean-room Lightroom reimplementation";
     };
     pdfcraft = {
-      version = "0.22.0";
-      hash = "sha256-qJk/nuluh6zOz5CvQib/YKhLnheHrp/Y+kj/4Tlrw14=";
+      version = "0.23.2";
+      hash = "sha256-gihdRb2cpFCsRTEyjUW7JfGmBjzpqO8+gMp2V46khX4=";
       label = "PDFCraft PDF workbench";
       description = "PDF workbench, a clean-room Acrobat reimplementation";
     };
     filmcraft = {
-      version = "0.20.1";
-      hash = "sha256-Pk/qPLjUc+aPGJoKh5K6RhYPq1B62rOriSAHP9QfJPo=";
+      version = "0.21.1";
+      hash = "sha256-iZ6ILgsJ7Lt/OQOzurxh53T7nFFwdOPwxHr7G5G5oXI=";
       label = "FilmCraft video editor";
       description = "Video editor with color and sound, a clean-room Premiere Pro reimplementation";
       extraBuildInputs = pkgs: [ pkgs.alsa-lib ];
@@ -53,34 +53,34 @@ let
         ];
     };
     wordcraft = {
-      version = "0.18.1";
-      hash = "sha256-MSoFfUbdgFl8EtzP0Ql84l7epAuqrrULy28BrBrrrbU=";
+      version = "0.21.0";
+      hash = "sha256-wlKKkqGO7Te9GUOTI8+G+2fQUIi1ye+SWlEFwum13ec=";
       label = "WordCraft word processor";
       description = "Word processor, a clean-room Microsoft Word reimplementation";
     };
     gridcraft = {
-      version = "0.19.1";
-      hash = "sha256-jZe7otW7AP1p7VUGSFLB/ZFN5A1ezVXKAcjfgbgolG0=";
+      version = "0.20.0";
+      hash = "sha256-yZC7gRaNUDgqxRlLCcuT20zTeiHM1RfBkPVVf1cjMWU=";
       label = "GridCraft spreadsheet";
       description = "Spreadsheet, a clean-room Microsoft Excel reimplementation";
     };
     cadcraft = {
-      version = "0.20.1";
-      hash = "sha256-V7bxtBtPPFQqgvEDIC7Rp3lEDl/40lwI72ar2hqMsbk=";
+      version = "0.21.0";
+      hash = "sha256-tjan5+WkF/PzQlFnATuEipgpuWHyE3JgNlSlUjUk3/Q=";
       label = "CADCraft CAD and drafting";
       description = "Computer-aided design and drafting, a clean-room AutoCAD reimplementation";
     };
     deckcraft = {
-      version = "0.18.1";
-      hash = "sha256-W659VWZjhiRBHvlo8lMqszWNwoCIQURYPkl8VjHbiiY=";
+      version = "0.20.0";
+      hash = "sha256-O6J2y5lLWYqiDfw9MqqjmgJd7qxZrquixVwSCwfZIMg=";
       label = "DeckCraft presentations";
       description = "Presentations and slide shows, a clean-room Microsoft PowerPoint reimplementation";
       extraBuildInputs = pkgs: [ pkgs.alsa-lib ];
       extraRuntimeLibs = pkgs: [ pkgs.alsa-lib ];
     };
     soundcraft = {
-      version = "0.20.1";
-      hash = "sha256-yu/PhcTxE4cX1ZLTHOW+B/L8phbsNtY/rGdgze++KKk=";
+      version = "0.21.0";
+      hash = "sha256-hlwAQwX4cE/FVouUoo229s5cKAmgo840oC9iwH/az5g=";
       label = "SoundCraft audio workstation";
       description = "Digital audio workstation, a clean-room Avid Pro Tools reimplementation";
       extraBuildInputs = pkgs: [ pkgs.alsa-lib ];
