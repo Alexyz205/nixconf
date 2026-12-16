@@ -1,14 +1,5 @@
-{ lib, ... }:
+{ inputs, lib, ... }:
 let
-  catppuccinSrc =
-    pkgs:
-    pkgs.fetchFromGitHub {
-      owner = "cnvuls";
-      repo = "CatppuccinTheme";
-      rev = "67157dc98fba2ec841162ece6db32cde169bacab";
-      hash = "sha256-OhAZVGKSFshAZ8f/10Sb/Y5+rJecnas2szH8ujSdgOY=";
-    };
-
   mkFreecad =
     pkgs:
     pkgs.freecad.customize {
@@ -37,7 +28,7 @@ let
       freecad = mkFreecad pkgs;
       activeTheme = import ../../config/theme;
       recolor = activeTheme.mkRecolor pkgs;
-      upstreamTheme = catppuccinSrc pkgs;
+      upstreamTheme = inputs.catppuccin-freecad;
       # Recolor the text assets (QSS, preference packs, SVG icons) in place;
       # upstream filenames keep theme.py and the preference pack valid.
       catppuccin = pkgs.runCommand "${activeTheme.slug}-freecad-theme" { } ''
@@ -98,6 +89,11 @@ let
     };
 in
 {
+  flake-file.inputs.catppuccin-freecad = {
+    url = "github:cnvuls/CatppuccinTheme";
+    flake = false;
+  };
+
   nixconf.modules.nixos.freecad =
     {
       config,

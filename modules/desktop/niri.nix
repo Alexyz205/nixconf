@@ -469,7 +469,7 @@ let
           }
           {
             # Picture-in-Picture is a small always-on-top surface; keep it out
-            # of the tiling layout for Chromium and Firefox.
+            # of the tiling layout for Chromium.
             matches = [ { title = "^Picture-in-Picture$"; } ];
             open-floating = true;
             default-column-width = {

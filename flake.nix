@@ -14,6 +14,18 @@
     };
 
   inputs = {
+    catppuccin-blender = {
+      url = "github:Zentropivity/catppuccin-blender";
+      flake = false;
+    };
+    catppuccin-freecad = {
+      url = "github:cnvuls/CatppuccinTheme";
+      flake = false;
+    };
+    catppuccin-thunderbird = {
+      url = "github:catppuccin/thunderbird";
+      flake = false;
+    };
     claude-desktop = {
       url = "github:GoByeBye/claude-desktop-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -67,6 +79,10 @@
     stylix = {
       url = "github:danth/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    tmux-ssh-split = {
+      url = "github:pschmitt/tmux-ssh-split";
+      flake = false;
     };
     wrapper-modules = {
       url = "github:BirdeeHub/nix-wrapper-modules";

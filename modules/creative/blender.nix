@@ -1,4 +1,7 @@
-_:
+{
+  inputs,
+  ...
+}:
 let
   theme = import ../../config/theme;
 
@@ -7,22 +10,13 @@ let
   themeXml =
     pkgs:
     pkgs.writeText "${theme.name}.xml" (
-      builtins.readFile (
-        pkgs.fetchurl {
-          url = "https://raw.githubusercontent.com/Zentropivity/catppuccin-blender/e0e5b1092c8f4760014899e423233eb05648300a/Catppuccin_Macchiato.xml";
-          hash = "sha256-xy2BV3M3QUEc2wNQ/aTxJXGaTrSCw4XM68e8dRBIRVA=";
-        }
-      )
+      builtins.readFile "${inputs.catppuccin-blender}/Catppuccin_Macchiato.xml"
     );
-
-  # Upstream portable build with prebuilt CUDA/OptiX kernels (see
-  # config/blender/blender-binary.nix for the why and the trade-offs).
-  blenderBinary = import ../../config/blender/blender-binary.nix;
 
   mkBlender =
     pkgs:
     let
-      base = blenderBinary pkgs;
+      base = pkgs.blender;
     in
     pkgs.symlinkJoin {
       name = "blender-${base.version}";
@@ -42,7 +36,7 @@ let
     }:
     let
       blender = mkBlender pkgs;
-      versionDir = lib.versions.majorMinor (blenderBinary pkgs).version;
+      versionDir = lib.versions.majorMinor pkgs.blender.version;
       # XDG launchers only rescan a data dir when it changes, and the package's
       # own entry sits behind ~/.nix-profile — a symlink that is swapped on every
       # switch — so Activities search can miss it. Copy the entry into the stable
@@ -76,6 +70,11 @@ let
     };
 in
 {
+  flake-file.inputs.catppuccin-blender = {
+    url = "github:Zentropivity/catppuccin-blender";
+    flake = false;
+  };
+
   nixconf.modules.nixos.blender =
     {
       config,

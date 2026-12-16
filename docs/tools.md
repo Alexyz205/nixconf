@@ -26,8 +26,9 @@ listed at the end; their configuration lives in their own feature modules.
 | per-project `devenv.nix`   | compilers, Terraform CLI, kubectl, Helm, language runtimes and extra editor tooling                                            | each project         |
 | flake inputs               | `wrapper-modules` (wrapped niri), `nix-index-database`, `disko`, `sops-nix`, `lanzaboote`, `stylix`, `home-manager`, `lazyvim` | flake                |
 
-ArtCraft packages are built in `modules/creative/artcraft.nix` from pinned
-upstream archives, not pulled in as a flake input.
+ArtCraft packages come from nixpkgs and follow `nix flake update`; the flake
+outputs are named `photocraft`, `lightcraft`, etc. Blender also comes from
+nixpkgs, wrapped for the system theme and XDG launcher.
 
 The package groups are toggles, with a master `modules.packages.enable` switch
 (default true):

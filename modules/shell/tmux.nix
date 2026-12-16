@@ -1,4 +1,4 @@
-_:
+{ inputs, ... }:
 let
   palette = import ../../config/theme;
   tmuxAliases = {
@@ -11,20 +11,17 @@ let
     with pkgs;
     [ fzf ] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ wl-clipboard ];
   # tmux-ssh-split is not yet in nixpkgs' tmuxPlugins, so build it from the
-  # upstream tarball. It is a tmux plugin with an .rtp passthru so home-manager
-  # can run-shell it like any other plugin. Upstream's pgid-based detection
-  # works outside the devenv nested-pty case, which we don't support for SSH
-  # splits.
+  # upstream flake input. It is a tmux plugin with an .rtp passthru so
+  # home-manager can run-shell it like any other plugin. Upstream's pgid-based
+  # detection works outside the devenv nested-pty case, which we don't support
+  # for SSH splits.
   sshSplit =
     { pkgs }:
     pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
       # home-manager requires tmux plugin packages to be named tmuxplugins-*.
       pname = "tmuxplugins-ssh-split";
-      version = "338bc325";
-      src = pkgs.fetchurl {
-        url = "https://github.com/pschmitt/tmux-ssh-split/archive/${finalAttrs.version}.tar.gz";
-        hash = "sha256-LTiheZFV93hA4blyG75Bm0i/VO8H8B21YLHdrcZi9RQ=";
-      };
+      version = inputs.tmux-ssh-split.shortRev or "unstable";
+      src = inputs.tmux-ssh-split;
       dontBuild = true;
       installPhase = ''
         runHook preInstall
@@ -206,6 +203,11 @@ let
     };
 in
 {
+  flake-file.inputs.tmux-ssh-split = {
+    url = "github:pschmitt/tmux-ssh-split";
+    flake = false;
+  };
+
   nixconf.modules.nixos.tmux =
     {
       config,

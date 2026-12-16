@@ -1,4 +1,5 @@
 {
+  inputs,
   lib,
   ...
 }:
@@ -33,12 +34,7 @@ let
       themeExtension = pkgs.runCommand "${activeTheme.slug}.thunderbird.theme" { } ''
         dest="$out/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}"
         mkdir -p "$dest"
-        cp "${
-          pkgs.fetchurl {
-            url = "https://raw.githubusercontent.com/catppuccin/thunderbird/575ab278460137dba10c1a23d00af0bc583fe509/themes/macchiato/macchiato-mauve.xpi";
-            sha256 = "sha256-KzYS0s3RpZ7nvh6kph3Ync0ProIcR82sy64cqxuwHwE=";
-          }
-        }" "$dest/${themeId}.xpi"
+        cp "${inputs.catppuccin-thunderbird}/themes/macchiato/macchiato-mauve.xpi" "$dest/${themeId}.xpi"
       '';
       infomaniak = lib.optionalAttrs (email != null) {
         infomaniak = {
@@ -110,6 +106,11 @@ let
     };
 in
 {
+  flake-file.inputs.catppuccin-thunderbird = {
+    url = "github:catppuccin/thunderbird";
+    flake = false;
+  };
+
   nixconf.modules.nixos.thunderbird =
     {
       config,

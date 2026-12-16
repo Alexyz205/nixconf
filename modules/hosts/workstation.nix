@@ -402,6 +402,7 @@ let
                 ghostty.enable = false;
                 btop.enable = false;
                 blender.enable = false;
+                firefox.enable = false;
                 forge.enable = false;
                 gdu.enable = false;
                 gedit.enable = false;
@@ -409,6 +410,7 @@ let
                 gnome-text-editor.enable = false;
                 gtksourceview.enable = false;
                 kde.enable = false;
+                river.enable = false;
                 rofi.enable = false;
                 vencord.enable = false;
                 nixcord.enable = false;

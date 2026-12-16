@@ -10,10 +10,9 @@ metadata:
 
 # ArtCraft
 
-The ArtCraft suite is a set of GUI apps installed from pinned upstream release
-tarballs on Linux x86_64. They are feature modules under
-`modules/creative/artcraft.nix`; the flake outputs are also named
-`photocraft`, `lightcraft`, etc.
+The ArtCraft suite is a set of GUI apps from nixpkgs on Linux x86_64. They are
+feature modules under `modules/creative/artcraft.nix`; the flake outputs are
+also named `photocraft`, `lightcraft`, etc.
 
 | Binary       | App        | Replaces        | Typical files        |
 | ------------ | ---------- | --------------- | -------------------- |
@@ -38,11 +37,5 @@ tarballs on Linux x86_64. They are feature modules under
 
 ## Updates
 
-Versions and hashes live in `modules/creative/artcraft.nix`. To update:
-
-1. Check the latest `storytold/<app>` GitHub release and the
-   `<app>-<version>-linux-x86_64.tar.gz` asset.
-2. Update `version` and `hash` (`nix-prefetch-url --unpack`, then SRI).
-3. Run `nix flake check`; build at least one app to catch new runtime libs.
-4. Add runtime libraries to the app's `extraRuntimeLibs` only if the binary
-   fails to start.
+Versions come from nixpkgs automatically. Update with `nu` (or
+`nix flake update`) and verify with `nix flake check`.
